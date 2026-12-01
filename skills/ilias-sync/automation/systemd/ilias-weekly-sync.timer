@@ -1,0 +1,11 @@
+[Unit]
+Description=ILIAS weekly sync, Sundays
+
+[Timer]
+OnCalendar=Sun *-*-* 03:00:00
+# If the computer was off at that time, run once after the next boot.
+Persistent=true
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

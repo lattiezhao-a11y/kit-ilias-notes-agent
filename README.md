@@ -1,0 +1,97 @@
+# ilias-study-notes
+
+Agent skills that keep your course notes in step with KIT ILIAS, every week, without you doing anything.
+
+1. **ilias-sync** downloads new lecture slides, exercise sheets, tutorials and old exams from [KIT ILIAS](https://ilias.studium.kit.edu) with [PFERD](https://github.com/Garmelon/PFERD), files them into `Courses/<course>/` in your notes vault (an [Obsidian](https://obsidian.md) vault or any folder of Markdown files), and archives the old version of every file it replaces.
+2. **PDF → Markdown**: new PDFs are converted with [MinerU](https://github.com/opendatalab/MinerU) (formulas as LaTeX, tables kept, images exported), so the agent reads text instead of PDFs.
+3. **course-consolidate** lets an agent ([Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex)) merge only what is new into one note per course (`<course>_complete.md`) and into question banks for exercises and old exams, with a link to the source page for every addition.
+
+A systemd timer runs the whole thing every Sunday. Afterwards `latest.md` lists which courses changed and what needs your attention.
+
+## What it never does
+
+- It never deletes your files. Replaced files go to an archive folder; notes are backed up before every change.
+- It never asks for or stores your password in files. You enter it once, in your own terminal, into the system keyring.
+- It doesn't touch the PDFs in your course folders by hand; everything goes through the sync with checks and an allow-list.
+- It doesn't rewrite your notes: changes are inserted at exact headings, and a run stops for a course if a heading would disappear.
+
+## Requirements
+
+- Linux with systemd (for the weekly timer and for running MinerU in its own memory-limited unit), Python 3.11+, `git`, `rsync`, `pdftotext` (poppler).
+- A KIT account without two-factor authentication on ILIAS.
+- Claude Code or Codex.
+- MinerU for PDF → Markdown (optional but recommended): install it into `~/.local/share/mineru/venv` or point `MINERU_BIN` at it. It needs 6–9 GB of RAM; a GPU makes it much faster.
+- Your vault should be a git repository (the weekly run commits each course separately).
+
+## Install
+
+```sh
+git clone https://github.com/lattiezhao-a11y/ilias-study-notes
+./ilias-study-notes/install.sh /path/to/your/vault
+```
+
+This copies both skills into `<vault>/.claude/skills/` (Claude Code) and `<vault>/.agents/skills/` (Codex). Then, in your vault, ask the agent:
+
+> Set up ilias-sync.
+
+It runs `doctor`, creates the PFERD environment, asks for your KIT user name and tells you to run `login` in your own terminal. Then:
+
+> Add Algorithmen I to the sync.
+
+> Sync ILIAS.
+
+The first sync of a course only produces a report. After you have looked at it, the agent switches the course to `apply`.
+
+## Weekly automation
+
+```sh
+.claude/skills/ilias-sync/automation/install.sh /path/to/your/vault claude   # or: codex
+```
+
+- **Stage 1**, Sundays 03:00 (`ilias-weekly-sync.timer`): sync all `apply` courses, sort `_neu/`, start the PDF → Markdown conversion. If the computer was off, it runs after the next boot.
+- **Stage 2**, when stage 1 ends (`ilias-weekly-integrate.service`): runs `claude -p` or `codex exec` with [`weekly_integrate_prompt.md`](skills/ilias-sync/automation/weekly_integrate_prompt.md). The agent waits for the conversion, integrates course by course, commits and pushes, and writes `latest.md` with a "Needs your attention" section. It never asks questions while unattended.
+
+Without the agent argument only stage 1 is installed; run stage 2 yourself or from any scheduler with the same prompt.
+
+The timer can only log in while your desktop session is unlocked (the password is in the keyring). Logs: `journalctl --user -u ilias-weekly-sync -u ilias-weekly-integrate`.
+
+## Configuration
+
+See [docs/configuration.md](docs/configuration.md). The most important settings in `.claude/skills/ilias-sync/settings.toml`:
+
+```toml
+language = "en"               # script messages and reports: "en" or "zh"
+note_language = "English"     # the language the agent writes your notes in
+[paths]
+mirror_dir  = "~/ilias-mirror"
+report_dir  = "ilias-sync/reports"
+archive_dir = "ilias-sync/archive"
+changes_dir = "ilias-sync/changes"
+```
+
+## Translating the skills
+
+The code is bilingual: every message is written as `L("中文", "English")`. The `SKILL.md` files are English. If you keep a translated `SKILL.md` in your vault, update the code with `./install.sh <vault> --code-only` (it keeps your SKILL.md, prompt and settings) and check that your translation still covers the same commands:
+
+```sh
+python3 tools/check_skill_parity.py skills/ilias-sync/SKILL.md <vault>/.claude/skills/ilias-sync/SKILL.md
+```
+
+## Tests
+
+```sh
+cd skills/ilias-sync && PYTHONPATH=scripts python3 -m unittest discover -s tests
+cd skills/course-consolidate && PYTHONPATH=scripts python3 -m unittest discover -s tests
+```
+
+The tests use a fake PFERD and temporary folders; they don't touch ILIAS or your vault.
+
+## Limitations
+
+- KIT ILIAS only (PFERD's `kit-ilias-web` crawler).
+- The layout under `Courses/<course>/` (Vorlesung, Uebung, Altklausur) follows German course material; other layouts can be mapped per course with `dirs`.
+- The integration quality depends on the agent. Review the change lists, especially entries marked as unofficial or doubtful.
+
+## License
+
+MIT

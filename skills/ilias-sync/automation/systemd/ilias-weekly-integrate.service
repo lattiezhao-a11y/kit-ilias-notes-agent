@@ -1,0 +1,13 @@
+# Stage 2: an agent (Claude Code or Codex) integrates the new material into the notes.
+# Started by ilias-weekly-sync.service when it finishes (success or failure).
+[Unit]
+Description=ILIAS weekly integration (stage 2)
+
+[Service]
+Type=oneshot
+WorkingDirectory=@VAULT@
+Environment=ILIAS_AGENT=@AGENT@
+# Agent CLIs are usually installed in ~/.local/bin, which user services do not have in PATH.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@VAULT@/@SKILLS@/ilias-sync/automation/run_agent.sh
+TimeoutStartSec=12h

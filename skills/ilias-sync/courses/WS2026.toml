@@ -1,0 +1,17 @@
+schema = 1
+semester = "WS2026"
+
+# Course table for one semester. The agent fills it with `ilias_sync.py add <course name>`;
+# see docs/configuration.md for every field. Example entry:
+
+[[course]]
+key          = "algo"                       # stable id, lowercase
+aliases      = ["Algo", "Algorithmen I"]    # names you use when talking to the agent
+local_folder = "Algo"                       # folder under Courses/ in your vault
+enabled      = true
+mode         = "dry-run"                    # "dry-run" only reports; switch to "apply" after checking the first report
+added        = 2026-10-01
+
+  [[course.source]]
+  title = "24500 – Algorithmen I"           # ILIAS title as shown in your Favoriten
+  dir   = "main"

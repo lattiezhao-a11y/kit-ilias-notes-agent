@@ -1,0 +1,3 @@
+# course-consolidate settings
+# Output language of script messages: "en" or "zh". STUDY_NOTES_LANG overrides it.
+language = "en"

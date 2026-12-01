@@ -1,0 +1,53 @@
+schema = 1
+active_semester = "WS2026"            # selects courses/WS2026.toml; WS2026 = winter term 2026/27, SS2027 = summer 2027
+
+# Output language of messages and reports: "en" or "zh" (STUDY_NOTES_LANG overrides it).
+language = "en"
+# Language the agent writes notes and question banks in (any language name, e.g. "English", "Deutsch", "中文").
+note_language = "English"
+
+[paths]
+mirror_dir  = "~/ilias-mirror"        # PFERD download mirror, must be outside the vault; can be overridden in ~/.config/ilias-sync/local.toml
+report_dir  = "ilias-sync/reports"    # relative to the vault
+archive_dir = "ilias-sync/archive"    # old versions of replaced files, relative to the vault
+changes_dir = "ilias-sync/changes"    # per-course change lists and the weekly latest.md, relative to the vault
+
+[import]
+auto_ext   = [".pdf"]
+ignore_ext = [".html", ".url", ".mp4", ".webm", ".mkv", ".m4v"]
+ignore_patterns = ['(^|/)Submission(/|$)', '(^|/)Abgabe[^/]*/']   # personal submission folders
+
+[layout]
+Vorlesung  = "Vorlesung"
+Uebung     = "Uebung/Original"
+Altklausur = "Altklausur/Original"
+derived_dir_regex = '^(_txt|_md|_img|_scratch_img|.*_img|\..*)$'
+
+[classify]
+uebung_regex    = '(übung|uebung|tutori|blatt|exercise|sheet)'
+lecture_regex   = '(vorlesung|lecture|skript)'
+carrier_regex   = '(folien|slides)'
+review_regex    = '(klausur|exam|prüfung|pruefung)'
+filename_fallback = true
+
+[match]
+fuzzy_threshold = 0.85
+
+[guard]
+bulk_update_max   = 5
+bulk_update_ratio = 0.5
+bulk_update_min   = 3
+
+[edition]
+enabled = true
+
+[pferd]
+version       = "3.10.1"
+redownload    = "always-smart"
+task_delay    = 0.5
+timeout_min   = 30
+discover_timeout_s      = 180
+keyring_check_timeout_s = 20
+kill_grace_s            = 5
+retry_delay_s           = 600   # wait this long, then retry once when PFERD fails (ILIAS sometimes errors transiently)
+prompt_patterns = ['Password:', 'Username:', 'TFA', 'GetPassWarning', 'EOFError']

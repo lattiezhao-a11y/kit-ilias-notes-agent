@@ -1,0 +1,15 @@
+#!/bin/sh
+# Fake VENV python for tests: simulates the keyring precheck (FAKE_KEYRING), the keyring backend (FAKE_BACKEND) and the pypdf version (FAKE_PYPDF) based on the -c code.
+case "$3" in
+  *get_password*)
+    case "${FAKE_KEYRING:-present}" in
+      hang) sleep 60 ;;
+      *) printf '%s' "${FAKE_KEYRING:-present}" ;;
+    esac ;;
+  *get_keyring*) echo "${FAKE_BACKEND:-keyring.backends.SecretService.Keyring}" ;;
+  *pypdf*)
+    if [ "${FAKE_PYPDF:-7.2.0}" = missing ]; then echo "ModuleNotFoundError: pypdf" >&2; exit 1; fi
+    echo "DeprecationWarning: noise" >&2
+    echo "${FAKE_PYPDF:-7.2.0}" ;;
+  *) echo "unexpected code" >&2; exit 3 ;;
+esac
