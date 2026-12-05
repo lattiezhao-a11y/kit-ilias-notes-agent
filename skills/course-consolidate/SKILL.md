@@ -232,7 +232,7 @@ For a large course, first finish one representative topic completely (content, s
 6. New content has source markers; supplements are labelled and marked `<!-- src: supplement -->`.
 7. Links resolve and no heading was removed or renamed.
 
-`scripts/note_audit.py` checks 1 and 4–7 (`--all` for a full consolidation). Criteria 2 and 3 need reading: give each changed section (each chapter for a full consolidation) to a read-only subagent that reads it like a student who has not attended the course and lists, per formula or method, which step of the learning chain is missing or not understandable, and every method family without individual explanations. The main session fixes what it reports.
+`scripts/note_audit.py` checks 1 and 4–7 (`--all` for a full consolidation). Criteria 2 and 3 need reading: a **cold-read review** following `references/cold-read.md`. Give each changed section (each chapter for a full consolidation) with that file to a read-only subagent that knows only the prerequisites and earlier chapters and does not see the slides; it lists, as `original sentence → improved sentence`, every place where such a reader gets stuck and every missing or unclear step of the learning chain. The main session fixes what it reports, changing only the named sentences.
 
 1. Check coverage of the material, sources of formulas and examples, and the classification of both banks; mark gaps explicitly.
 2. List figures that are required by Step 5.5 but missing (section, what is missing, why).

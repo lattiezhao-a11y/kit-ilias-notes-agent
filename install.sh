@@ -2,7 +2,7 @@
 # Install or update the skills in a notes vault.
 #   ./install.sh <vault>              install both skills into <vault>/.claude/skills and <vault>/.agents/skills
 #   ./install.sh <vault> --code-only  update only code, tests and automation templates; keep SKILL.md,
-#                                      the weekly prompt, settings.toml and course tables (e.g. translated copies)
+#                                      the weekly prompt, references/, settings.toml and course tables (e.g. translated copies)
 # Existing settings.toml and course tables are never overwritten.
 set -eu
 [ $# -ge 1 ] || { echo "usage: $0 <vault> [--code-only]" >&2; exit 2; }
@@ -14,7 +14,7 @@ for tree in .claude/skills .agents/skills; do
     dest="$vault/$tree/$skill"
     mkdir -p "$dest"
     if [ "$mode" = --code-only ]; then
-      rsync -a --exclude __pycache__ --exclude 'SKILL.md' --exclude 'weekly_integrate_prompt.md' \
+      rsync -a --exclude __pycache__ --exclude 'SKILL.md' --exclude 'weekly_integrate_prompt.md' --exclude 'references/' \
         --exclude 'settings.toml' --exclude 'courses/' "$src/$skill/" "$dest/"
     else
       rsync -a --exclude __pycache__ --exclude 'settings.toml' --exclude 'courses/' "$src/$skill/" "$dest/"
