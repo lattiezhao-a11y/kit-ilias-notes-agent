@@ -20,6 +20,10 @@ Before writing anything for a course, run `python3 scripts/note_style.py <course
 
 - A style never removes a base rule: content backed by the sources, source markers, the learning chain (Step 6), tasks and official solutions quoted in their original language, the split into exercise and exam banks, stable headings in incremental mode, never deleting user files.
 - Changing the style affects only new content. Re-laying out an existing note in a new style needs an explicit request from the user; go chapter by chapter and show a pilot chapter first.
+- **Setting up a style** (the user says "set up my note style", "I want my notes to look like this", or gives a sample note). Two ways, which can be combined:
+  - *Questions*: ask about each style section (navigation, numbering and icons, folding, detail and examples, proofs, figures, tone), offering the choice of `styles/detailed.md` and `styles/compact.md` as the two options plus "other". Start from the closer preset and change only what the answers change.
+  - *From a sample*: read a note or chapter the user likes and describe its layout section by section in the style file. Copy only layout from the sample. If the sample lacks parts of the learning chain, the style still keeps them; tell the user.
+  - *Pilot first*: lay out one representative section of one of the user's courses in the new style in a temporary file (never in the note), show it, adjust, and only then save `note-style.md`. Unattended runs never change the style.
 
 `link_style` decides how links, images and collapsed blocks are written; never mix the two styles in one vault:
 
