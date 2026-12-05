@@ -1,4 +1,4 @@
-# ilias-study-notes
+# kit-ilias-notes-agent
 
 English | [中文](README.zh.md)
 
@@ -28,8 +28,8 @@ A systemd timer runs the whole thing every Sunday. Afterwards `latest.md` lists 
 ## Install
 
 ```sh
-git clone https://github.com/lattiezhao-a11y/ilias-study-notes
-./ilias-study-notes/install.sh /path/to/your/vault
+git clone https://github.com/lattiezhao-a11y/kit-ilias-notes-agent
+./kit-ilias-notes-agent/install.sh /path/to/your/vault
 ```
 
 This copies both skills into `<vault>/.claude/skills/` (Claude Code) and `<vault>/.agents/skills/` (Codex). Then, in your vault, ask the agent:

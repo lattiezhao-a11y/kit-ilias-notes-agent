@@ -1,4 +1,4 @@
-# ilias-study-notes
+# kit-ilias-notes-agent
 
 [English](README.md) | 中文
 
@@ -28,8 +28,8 @@ systemd 定时器每周日自动跑完整个流程。跑完后，`latest.md` 会
 ## 安装
 
 ```sh
-git clone https://github.com/lattiezhao-a11y/ilias-study-notes
-./ilias-study-notes/install.sh /path/to/your/vault
+git clone https://github.com/lattiezhao-a11y/kit-ilias-notes-agent
+./kit-ilias-notes-agent/install.sh /path/to/your/vault
 ```
 
 这会把两个 skill 装进 `<vault>/.claude/skills/`（Claude Code 用）和 `<vault>/.agents/skills/`（Codex 用）。然后在笔记库里对代理说：
