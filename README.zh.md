@@ -46,6 +46,8 @@ git clone https://github.com/lattiezhao-a11y/kit-ilias-notes-agent
 
 **笔记用什么语言。** 默认每门课用它讲义的语言写：德语讲义写德语笔记，英语讲义写英语笔记。代理会在每门课第一次同步后识别一次并告诉你；你可以逐门课改（`ilias_sync.py language <key> --set English`），也可以用 `note_language` 给所有课定一种语言。原题题面和官方答案始终保留原文，不翻译。
 
+**笔记风格。** 笔记长什么样（课程总览、编号、图标、折叠什么、详略、语气）由一份风格文件决定。默认是 [`styles/detailed.md`](skills/course-consolidate/styles/detailed.md)，[`styles/compact.md`](skills/course-consolidate/styles/compact.md) 是更短的复习版。把其中一份复制到 `.claude/skills/course-consolidate/note-style.md` 再改就行。不管用哪种风格，每个公式和方法都会讲直观理解、推导思路、使用前提，并给带数字的例子（见[范例](skills/course-consolidate/references/examples/)）。
+
 **用不用 Obsidian 都行。** 默认笔记用标准 Markdown 链接（`[文字](文件.md#标题)`，答案用 `<details>` 折叠），在 GitHub、VS Code、Typora 或任何 Markdown 阅读器里都能用。如果你用 [Obsidian](https://obsidian.md)，在第一次整合前设 `link_style = "obsidian"`，就会改用 `[[wikilink]]` 和 callout（已经写好的笔记不会自动转换）。
 
 想让脚本提示和报告用中文、所有笔记都用中文写，在 `.claude/skills/ilias-sync/settings.toml` 里设：

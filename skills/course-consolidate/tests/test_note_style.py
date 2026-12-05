@@ -48,6 +48,14 @@ class Resolve(unittest.TestCase):
         self.setup('link_style = "wiki"\n')
         self.assertEqual(ns.main(["--vault", str(self.v), str(self.v / "Courses/Algo")]), 2)
 
+    def test_style_file(self):
+        self.assertEqual(ns.style_file(self.v), ns.DEFAULT_STYLE)
+        self.assertTrue(ns.DEFAULT_STYLE.exists())
+        own = self.v / ".claude/skills/course-consolidate/note-style.md"
+        own.parent.mkdir(parents=True)
+        own.write_text("# mine\n", encoding="utf-8")
+        self.assertEqual(ns.style_file(self.v), own)
+
 
 if __name__ == "__main__":
     unittest.main()

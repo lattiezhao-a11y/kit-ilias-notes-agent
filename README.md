@@ -46,6 +46,8 @@ The first sync of a course only produces a report. After you have looked at it, 
 
 **Notes language.** By default each course's notes are written in the language of its lecture slides: German slides give German notes, English slides give English notes. The agent detects this once per course and tells you; you can change it per course (`ilias_sync.py language <key> --set English`) or set one language for all courses with `note_language`. Original task texts and official solutions are never translated.
 
+**Note style.** How notes look (course overview, numbering, icons, what gets folded, amount of detail, tone) comes from a style file. The default is [`styles/detailed.md`](skills/course-consolidate/styles/detailed.md); [`styles/compact.md`](skills/course-consolidate/styles/compact.md) is a shorter revision style. Copy one to `.claude/skills/course-consolidate/note-style.md` and edit it. Whatever the style, every formula and method is explained with its intuition, derivation idea, prerequisites and a worked example ([reference sections](skills/course-consolidate/references/examples/)).
+
 **Obsidian or not.** Notes use standard Markdown links by default (`[text](file.md#heading)`, `<details>` for collapsed solutions), so they work on GitHub, in VS Code, Typora or any Markdown viewer. If you use [Obsidian](https://obsidian.md), set `link_style = "obsidian"` to get `[[wikilinks]]` and callouts instead, before the first integration (existing notes are not converted).
 
 ## Weekly automation

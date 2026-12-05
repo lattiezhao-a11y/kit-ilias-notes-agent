@@ -22,6 +22,10 @@ All configuration lives in the vault at `.claude/skills/ilias-sync/` (also when 
 
 `course-consolidate/settings.toml` has only `language` (script messages).
 
+## Note style: `course-consolidate/note-style.md`
+
+Optional. How notes are laid out: navigation (course overview, chapter coordinates), numbering and icons, folding, amount of detail and examples, proofs, figures, tone, and a final checklist. Without it the agent uses `styles/detailed.md`. Start from `styles/detailed.md` or `styles/compact.md`. A style cannot switch off the base rules in `course-consolidate/SKILL.md` (sources, learning chain, exact task quotes, stable headings). A new style applies to new content only; re-laying out existing notes needs an explicit request.
+
 ## Local, per-machine config: `~/.config/ilias-sync/local.toml`
 
 ```toml

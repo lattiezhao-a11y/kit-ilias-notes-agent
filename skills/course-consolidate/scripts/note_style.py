@@ -11,8 +11,11 @@ Reads <vault>/.claude/skills/ilias-sync/settings.toml and the course table of it
   The global value "course" means "the course's own language": if the course has no `note_language` yet,
   run `ilias_sync.py language <key>` to detect it from the lecture slides, then run this again.
 - link_style: `link_style` in settings, "markdown" (default) or "obsidian".
+- style: the note style file to follow, <vault>/.claude/skills/course-consolidate/note-style.md if it exists,
+  else this skill's styles/detailed.md.
 
-Output: `note_language=<value>`, `link_style=<value>` and `course_key=<key>` (when the course is in the table).
+Output: `note_language=<value>`, `link_style=<value>`, `style=<path>` and `course_key=<key>` (when the course is
+in the table).
 Exit codes: 0 resolved; 3 note language unknown (the reason and what to do are printed); 2 configuration problem.
 """
 import argparse
@@ -23,6 +26,12 @@ from pathlib import Path
 from i18n import L
 
 LINK_STYLES = ("markdown", "obsidian")
+DEFAULT_STYLE = Path(__file__).resolve().parents[1] / "styles" / "detailed.md"
+
+
+def style_file(vault: Path) -> Path:
+    own = vault / ".claude" / "skills" / "course-consolidate" / "note-style.md"
+    return own if own.exists() else DEFAULT_STYLE
 
 
 def _toml(path: Path) -> dict:
@@ -73,6 +82,7 @@ def main(argv=None) -> int:
         return 2
     print(f"note_language={lang or '?'}")
     print(f"link_style={style}")
+    print(f"style={style_file(Path(a.vault).resolve())}")
     if key:
         print(f"course_key={key}")
     print(("# " if lang else "") + why, file=sys.stdout if lang else sys.stderr)

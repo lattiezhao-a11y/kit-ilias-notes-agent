@@ -16,6 +16,11 @@ Before writing anything for a course, run `python3 scripts/note_style.py <course
 - Fixed labels are written in `note_language` too: solution box titles, bank file titles, "Similar exercise", "Theory", "Practice", "Exam", "no official solution", "unofficial". The templates below show them in English.
 - Changing a course's `note_language` later affects only new content. Rewriting an existing note in another language needs an explicit request from the user and goes through the full workflow.
 
+**Note style** (the `style=` line of `note_style.py`): the vault's `.claude/skills/course-consolidate/note-style.md`, or `styles/detailed.md` when the vault has none (`styles/compact.md` is a shorter preset). The style decides only the layout: navigation, numbering, icons, folding, amount of detail, proofs, figures, tone. Write new content in that style, then do a layout pass over the changed sections and run the style's final checklist.
+
+- A style never removes a base rule: content backed by the sources, source markers, the learning chain (Step 6), tasks and official solutions quoted in their original language, the split into exercise and exam banks, stable headings in incremental mode, never deleting user files.
+- Changing the style affects only new content. Re-laying out an existing note in a new style needs an explicit request from the user; go chapter by chapter and show a pilot chapter first.
+
 `link_style` decides how links, images and collapsed blocks are written; never mix the two styles in one vault:
 
 | | `obsidian` | `markdown` |
