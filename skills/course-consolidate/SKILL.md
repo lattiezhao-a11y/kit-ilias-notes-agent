@@ -146,6 +146,7 @@ Start with an overview and a chapter map, then write each topic with the structu
 6. a complete worked example with real numbers, then a sanity check;
 7. common mistakes.
 
+- **Reference sections**: `references/examples/formula.md` (formula or method), `theorem.md` and `algorithm.md` show the depth the learning chain must reach. Read the one that matches before writing a topic of that type; take the depth from them, the layout from the vault's own note style.
 - **Families of methods** (e.g. rectangle, midpoint, trapezoid and Simpson's rule): give each method its own subsection with the full chain, then close with a comparison table (accuracy/order, cost, when to use). The table comes after the individual explanations and never replaces them.
 - **Thin lecture material**: when the slides only state a formula, add the standard textbook explanation (derivation idea, picture), labelled in `note_language` as a supplement that is not from the lecture (e.g. "Supplement (not in the lecture)") and marked `<!-- src: supplement -->`. Use the lecture's notation and never contradict its results. Don't search the web for it.
 - Examples are computed step by step to the end; every branch shown.
