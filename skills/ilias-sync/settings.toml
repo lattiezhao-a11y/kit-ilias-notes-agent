@@ -3,8 +3,13 @@ active_semester = "WS2026"            # selects courses/WS2026.toml; WS2026 = wi
 
 # Output language of messages and reports: "en" or "zh" (STUDY_NOTES_LANG overrides it).
 language = "en"
-# Language the agent writes notes and question banks in (any language name, e.g. "English", "Deutsch", "中文").
-note_language = "English"
+# Language the agent writes notes and question banks in: "course" = each course in the language of its lecture
+# slides (detected per course with `ilias_sync.py language <key>`, stored as note_language in the course table),
+# or one language name for all courses, e.g. "English", "Deutsch", "中文". A course's own note_language wins.
+note_language = "course"
+# How notes, reports and latest.md link to files: "markdown" ([text](path.md#anchor), works in any Markdown viewer)
+# or "obsidian" ([[wikilinks]], callouts). Choose before the first integration; existing notes are not converted.
+link_style = "markdown"
 
 [paths]
 mirror_dir  = "~/ilias-mirror"        # PFERD download mirror, must be outside the vault; can be overridden in ~/.config/ilias-sync/local.toml

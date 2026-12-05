@@ -14,7 +14,9 @@ def status(vault: Path, args: argparse.Namespace) -> int:
     for c in cfg.courses:
         here = L("存在", "exists") if (vault / "Courses" / c.local_folder).is_dir() else L("不存在", "missing")
         flag = L("启用", "enabled") if c.enabled else L("停用", "disabled")
-        print(L(f"- {c.key}：Courses/{c.local_folder}（{here}），{c.mode}，{flag}", f"- {c.key}: Courses/{c.local_folder} ({here}), {c.mode}, {flag}"))
+        lang = c.note_language or L("（用全局设置）", "(global setting)")
+        print(L(f"- {c.key}：Courses/{c.local_folder}（{here}），{c.mode}，{flag}，笔记语言 {lang}",
+                f"- {c.key}: Courses/{c.local_folder} ({here}), {c.mode}, {flag}, note language {lang}"))
         for s in c.sources:
             print(L(f"    来源 {s.dir}：{s.title}", f"    source {s.dir}: {s.title}"))
     return 0

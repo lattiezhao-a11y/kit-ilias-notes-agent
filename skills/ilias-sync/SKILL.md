@@ -26,7 +26,8 @@ Entry point: `python3 <skills>/ilias-sync/scripts/ilias_sync.py <command>`, run 
 | `discover [--json]` | Lists course titles in the ILIAS Favoriten (with term markers) |
 | `add <course>` | Finds the newest offering of the course under "Meine Kurse und Gruppen", adds it to the Favoriten, writes it to the course table (dry-run) and creates `Courses/<name>/` if needed |
 | `sync [KEY…]` | Fetches and compares; really imports for `apply` courses; the last line is `REPORT <report path>` |
-| `status` | Summary of the course table |
+| `status` | Summary of the course table (including each course's note language) |
+| `language <key> [--set LANGUAGE]` | Detects the main language of a course's lecture slides (German or English) and writes it as `note_language` into the course table; `--set` writes the given language instead |
 
 Common `sync` options: `--dry-run` (report only), `--no-fetch` (compare the existing mirror without network), `--confirm-bulk-update KEY` (after the user agreed to a term switch / bulk replacement), `--reimport-dismissed`.
 
@@ -46,6 +47,7 @@ Exit codes: 0 ok; 1 fetch failed (reason in the report); 2 configuration or envi
 4. If `add` says the user must join the ILIAS course first → help them join; if joining needs a course password, ask for it through a private input, never in the chat.
 5. Check the local layout: different capitalisation of category folders, no `Original/` level, extra folders such as `tutor/`, or lecture PDFs in the course root → write `dirs` in the course table (see `docs/configuration.md`).
 6. Run `sync <key>` once (dry-run) for a new course and tell the user the key points of the report; after they agree, set `mode = "apply"`.
+7. If the global `note_language` is `"course"` and the course has no `note_language` yet: after the first sync run `language <key>` and tell the user which language the notes will be written in (they can change it with `language <key> --set <language>`). If it cannot be detected, ask the user.
 
 ## Regular sync
 
@@ -78,7 +80,7 @@ Two stages:
 
 ## Report format
 
-One paragraph plus a small table: per course new / updated / into `_neu` / errors; term-switch hints; which note sections changed; what the user needs to do (usually nothing). Link the report.
+One paragraph plus a small table: per course new / updated / into `_neu` / errors; term-switch hints; which note sections changed; what the user needs to do (usually nothing). Link the report (reports and `latest.md` use the vault's `link_style`).
 
 ## Reference
 

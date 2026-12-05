@@ -5,7 +5,27 @@ description: Consolidate a university course's lecture slides, exercise sheets, 
 
 # Course consolidation
 
-Write notes and question banks in the language set by `note_language` in `ilias-sync/settings.toml` (default English); keep technical terms in the course's original language and give a translation the first time they appear. Script messages follow `language` in this skill's `settings.toml` (`en` or `zh`).
+Script messages follow `language` in this skill's `settings.toml` (`en` or `zh`).
+
+## Note language and link style
+
+Before writing anything for a course, run `python3 scripts/note_style.py <course dir>`. It prints `note_language` (the course's `note_language` in the ilias-sync course table, else the global `note_language` in `ilias-sync/settings.toml`) and `link_style`.
+
+- Exit 3 means the global setting is `"course"` (write each course in its own language) and the course has no language yet: run `python3 <skills>/ilias-sync/scripts/ilias_sync.py language <key>`, which detects it from the lecture slides and writes it into the course table; tell the user the result (they can change it with `language <key> --set <language>`), then run `note_style.py` again. Unattended runs use the detected value and mention it in the change list.
+- Write the note body, explanations and solution walkthroughs in `note_language`. In courses that mix languages, original task texts and official solutions stay in their original language and are not translated. Keep technical terms in the original language and give a translation in `note_language` the first time they appear (when the two differ).
+- Fixed labels are written in `note_language` too: solution box titles, bank file titles, "Similar exercise", "Theory", "Practice", "Exam", "no official solution", "unofficial". The templates below show them in English.
+- Changing a course's `note_language` later affects only new content. Rewriting an existing note in another language needs an explicit request from the user and goes through the full workflow.
+
+`link_style` decides how links, images and collapsed blocks are written; never mix the two styles in one vault:
+
+| | `obsidian` | `markdown` |
+| --- | --- | --- |
+| link to a heading | `[[Uebung/Aufgabe/03_Graphs#Blatt 03 · Aufgabe 2\|Übung Aufgabe 2]]` | `[Übung Aufgabe 2](Uebung/Aufgabe/03_Graphs.md#blatt-03--aufgabe-2)` |
+| PDF page | `[[Vorlesung/VL03.pdf#page=4\|VL 03]]` | `[VL 03](Vorlesung/VL03.pdf#page=4)` |
+| image | `![[file.png]]` | `![](_img/file.png)` |
+| collapsed block | callout `> [!success]- Solution` | `<details><summary>Solution</summary>` … `</details>` |
+
+Markdown style: paths are relative to the folder of the file that contains the link; write spaces as `%20` or put the path in `<…>`; anchors are GitHub slugs of the heading (lowercase, punctuation removed, spaces become `-`; a repeated heading gets `-1`, `-2` …). The examples in the steps below use the Obsidian form; translate them with this table.
 
 ## Responsibilities
 
@@ -90,7 +110,7 @@ All maths in LaTeX (`$…$` inline, `$$…$$` blocks). Before each formula say w
 
 ## Step 5: language and terms
 
-Repair umlauts lost in extraction (Häufigkeit, Größe, Übung…). Keep technical terms in the original language and translate them on first use into `note_language`. Short sentences, one idea each.
+Repair umlauts lost in extraction (Häufigkeit, Größe, Übung…). Language rules: see "Note language and link style" above. Short sentences, one idea each.
 
 ## Step 5.5: figures
 
@@ -156,8 +176,28 @@ Template for an exam bank file:
 > <official solution, quoted faithfully>
 ```
 
+The same file with `link_style = "markdown"` (paths relative to `Altklausur/Aufgabe/`; leave an empty line after `<summary>` and before `</details>` so Markdown inside is rendered):
+
+```markdown
+# NN Topic · old exam tasks
+Theory: [N. Topic](../../course_complete.md#n-topic)
+
+## <term> · Aufgabe N (M points)
+
+### Aufgabe
+<task text, or cropped images of the original>
+
+📖 Theory → [N. Topic](../../course_complete.md#n-topic)
+
+<details><summary>Solution</summary>
+
+<official solution, quoted faithfully>
+
+</details>
+```
+
 - Solutions come from the official Lösung or class explanation and are quoted faithfully. Without an official solution write "no official solution"; a hint you derived yourself must be labelled as unofficial.
-- Solutions are in collapsed `[!success]-` callouts; every line, including empty ones, starts with `>`.
+- Solutions are collapsed: Obsidian style in `[!success]-` callouts where every line, including empty ones, starts with `>`; Markdown style in `<details>`.
 
 Practice links in the note, at most two per topic, each to an exact task:
 
@@ -174,6 +214,6 @@ For a large course, first finish one representative topic completely (content, s
 
 1. Check coverage of the material, sources of formulas and examples, and the classification of both banks; mark gaps explicitly.
 2. List figures that are required by Step 5.5 but missing (section, what is missing, why).
-3. Check every wikilink target, heading anchor and image reference in the note and both banks (not just a sample); `scripts/check_links.py` helps.
+3. Check every link target, heading anchor and image reference in the note and both banks (not just a sample); `scripts/check_links.py` helps.
 4. Back up, then update the final note; report topics, material read, number of tasks and open items.
 5. Delete only this run's temporary files and merged drafts; never delete the user's files.

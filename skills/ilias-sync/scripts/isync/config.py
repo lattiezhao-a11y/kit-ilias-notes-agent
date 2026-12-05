@@ -39,6 +39,7 @@ class Course:
     sources: list[Source]
     complete_md: str | None = None
     dirs: dict = field(default_factory=dict)
+    note_language: str | None = None   # language the notes of this course are written in; None = global setting
 
 
 @dataclass
@@ -51,6 +52,18 @@ class Config:
     username: str | None
     mirror: Path
     pferd_bin: Path
+
+
+LINK_STYLES = ("markdown", "obsidian")
+
+
+def link_style(settings: dict) -> str:
+    """How links are written in notes and reports: "markdown" (standard, default) or "obsidian" ([[wikilinks]])."""
+    v = settings.get("link_style", "markdown")
+    if v not in LINK_STYLES:
+        raise ConfigError(L(f"settings.toml：link_style = {v!r} 只能是 \"markdown\" 或 \"obsidian\"",
+                            f"settings.toml: link_style = {v!r} must be \"markdown\" or \"obsidian\""))
+    return v
 
 
 def _full(rx: re.Pattern, v) -> bool:
@@ -175,12 +188,17 @@ def _parse_course(i: int, raw: dict) -> Course:
             raise ConfigError(L(f"{where}.source[{j}]：必须写成 [[course.source]] 表",
                                 f"{where}.source[{j}]: must be written as a [[course.source]] table"))
     unknown = set(raw) - {"key", "aliases", "local_folder", "complete_md", "enabled", "mode",
-                          "added", "source", "dirs"}
+                          "added", "source", "dirs", "note_language"}
     if unknown:
         raise ConfigError(L(f"{where}：未知字段 {sorted(unknown)}", f"{where}: unknown fields {sorted(unknown)}"))
+    nl = raw.get("note_language")
+    if nl is not None and (not isinstance(nl, str) or not nl.strip() or nl.strip() == "course"
+                           or CONTROL_RE.search(nl)):
+        raise ConfigError(L(f"{where}.note_language：{nl!r} 必须是语言名，如 \"Deutsch\"、\"English\"",
+                            f"{where}.note_language: {nl!r} must be a language name such as \"Deutsch\" or \"English\""))
     sources = [_parse_source(f"{where}.source[{j}]", s) for j, s in enumerate(srcs)]
     return Course(key, aliases, lf, raw["enabled"], raw["mode"], sources, cmd,
-                  _parse_dirs(where, raw.get("dirs", {})))
+                  _parse_dirs(where, raw.get("dirs", {})), nl.strip() if nl else None)
 
 
 def parse_course_table(data: dict, semester: str, filename: str) -> list[Course]:
@@ -226,6 +244,7 @@ def load(vault: Path, semester: str | None = None, localcfg: Path | None = None,
     if not _full(SEMESTER_RE, target):
         raise ConfigError(L(f"--semester {target!r} 不符合 ^(WS|SS)\\d{{4}}$", f"--semester {target!r} does not match ^(WS|SS)\\d{{4}}$"))
     _check_patterns("settings.import.ignore_patterns", setting(settings, "import", "ignore_patterns", list))
+    link_style(settings)  # validate early
     default_mirror = setting(settings, "paths", "mirror_dir", str)
     table = root / "courses" / f"{target}.toml"
     courses = parse_course_table(_read_toml(table, L("课程表", "Course table")), target, table.name)

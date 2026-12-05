@@ -131,7 +131,8 @@ def sync(vault: Path, args: argparse.Namespace) -> int:
     md_path = out_dir / f"{rid}_{mode}.md"
     rep = report_json(run, plans, notes, args.verbose_json)
     write_text(out_dir / f"{rid}_{mode}.json", json.dumps(rep, ensure_ascii=False, indent=1))
-    body = render(run, plans, notes, vault)
+    body = render(run, plans, notes, vault, config.link_style(cfg.settings),
+                  out_dir.relative_to(vault).as_posix() if out_dir.is_relative_to(vault) else "")
     moves = []
     if mode == "apply" and not os.environ.get("ISYNC_NO_NEU_SORT"):
         moves = neu_sort.sort_neu(vault, rep, setting(cfg.settings, "paths", "archive_dir", str),

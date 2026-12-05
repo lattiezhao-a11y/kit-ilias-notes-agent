@@ -34,6 +34,23 @@ class Check(unittest.TestCase):
         self.assertTrue(bad[0].startswith("ANCHOR"))
         self.assertTrue(bad[1].startswith("MISSING"))
 
+    def test_markdown_links(self):
+        (self.c / "Vorlesung/VL 02.pdf").write_bytes(b"%PDF")
+        n, bad = cl.check(self.v, self.c, self.lines(
+            "[Kap](../../kurs_complete.md#11-erstes) ![](../../Vorlesung/VL%2002.pdf) [s](<../../Vorlesung/VL 02.pdf#page=2>)",
+            "[self](#blatt-1) [web](https://example.org/x) [\\[1\\]](01_A.md)"))
+        self.assertEqual((n, bad), (5, []))
+
+    def test_markdown_bad_links(self):
+        n, bad = cl.check(self.v, self.c, self.lines("[x](../../kurs_complete.md#1-falsch) [y](fehlt.md)"))
+        self.assertEqual(n, 2)
+        self.assertTrue(bad[0].startswith("ANCHOR"))
+        self.assertTrue(bad[1].startswith("MISSING"))
+
+    def test_slug_duplicates(self):
+        self.assertEqual(cl.slug("1.1 Erstes: Ä-Teil (neu)"), "11-erstes-ä-teil-neu")
+        self.assertEqual(cl.slugs(["Lösung", "Lösung"]), {"lösung", "lösung-1"})
+
 
 if __name__ == "__main__":
     unittest.main()

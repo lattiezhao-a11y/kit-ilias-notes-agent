@@ -7,7 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from isync.i18n import L  # noqa: E402
-from isync import cli_add, cli_cmds, cli_pferd, doctor, paths, sync_flow  # noqa: E402
+from isync import cli_add, cli_cmds, cli_pferd, doctor, lang_detect, paths, sync_flow  # noqa: E402
 from isync.config import ConfigError  # noqa: E402
 from isync.pferd_report import ReportError  # noqa: E402
 from isync.runlock import LockBusy  # noqa: E402
@@ -30,6 +30,10 @@ def build_parser() -> argparse.ArgumentParser:
     ad = sub.add_parser("add", help=L("按课名找到最新一届、加入 Favoriten 并写进课程表", "Find the newest edition by course name, add it to Favoriten and write it into the course table"))
     ad.add_argument("name", help=L("课名，如 Algo、Betriebssysteme", "Course name, e.g. Algo, Betriebssysteme"))
     ad.add_argument("--semester", help=L("写进哪个学期的课程表", "Which semester course table to write to"))
+    lc = sub.add_parser("language", help=L("判断并写入一门课的笔记语言（按讲义）", "Detect and store a course's note language (from its lecture slides)"))
+    lc.add_argument("key", help=L("课程表里的 key", "the course key in the course table"))
+    lc.add_argument("--set", metavar="LANGUAGE", help=L("不判断，直接写入这个语言，如 Deutsch", "Do not detect; store this language, e.g. Deutsch"))
+    lc.add_argument("--semester", help=L("使用非生效学期的课程表", "Use the course table of a non-active semester"))
     sy = sub.add_parser("sync", help=L("同步课程表里的课（不带 KEY = 全部启用的课）", "Sync the courses in the course table (without KEY = all enabled courses)"))
     sy.add_argument("keys", nargs="*", metavar="KEY")
     sy.add_argument("--dry-run", action="store_true", help=L("整次运行只出报告", "Only write the report for the whole run"))
@@ -45,7 +49,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 COMMANDS = {"status": cli_cmds.status, "doctor": doctor.doctor,
-            "login": cli_pferd.login, "discover": cli_pferd.discover, "sync": sync_flow.sync, "add": cli_add.add}
+            "login": cli_pferd.login, "discover": cli_pferd.discover, "sync": sync_flow.sync, "add": cli_add.add,
+            "language": lang_detect.language}
 
 
 def main(argv: list[str] | None = None) -> int:

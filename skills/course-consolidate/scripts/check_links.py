@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Check that Obsidian links [[...]] / ![[...]] added during consolidation resolve (file exists, #heading exists).
+"""Check that links added during consolidation resolve (file exists, #heading exists).
+Both styles are checked: Obsidian links [[...]] / ![[...]] and standard Markdown links [text](path) / ![](path).
 
 Usage (standard library only):
     python3 check_links.py <vault root> <course dir> [new-file-to-check-in-full.md...]
@@ -11,17 +12,38 @@ are checked.
 Resolution rules (a subset of Obsidian's): the link target is looked up relative to the course directory, the vault
 root and the containing folder in turn; if none matches, a unique file is matched by path suffix across the whole
 vault. `#page=N` is not checked; any other `#heading` must be a heading text in the target md.
+Markdown links: the path is relative to the containing file's folder (URL-encoded, optionally in <...>); web links
+(http:, mailto: ...) are skipped; `#anchor` must be the GitHub-style slug of a heading in the target md
+(lowercase, punctuation removed, spaces to `-`, repeated headings get `-1`, `-2` ...).
 Exit code: 0 all links resolve; 1 broken links (listed one per line).
 """
 import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 from i18n import L
 
 LINK_RE = re.compile(r"!?\[\[([^\]|#]*)(#[^\]|]*)?(\|[^\]]*)?\]\]")
 HEADING_RE = re.compile(r"^#{1,6}\s+(.*?)\s*$")
+MD_LINK_RE = re.compile(r"!?\[(?:[^\]\\]|\\.)*\]\(\s*(<[^>]*>|[^)\s]*)(?:\s+\"[^\"]*\")?\s*\)")
+URL_RE = re.compile(r"^[a-zA-Z][a-zA-Z0-9+.-]*:")
+
+
+def slug(heading: str) -> str:
+    """GitHub-style anchor of a heading."""
+    return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+def slugs(headings: list[str]) -> set[str]:
+    out, seen = set(), {}
+    for h in headings:
+        s = slug(h)
+        n = seen.get(s, 0)
+        out.add(s if n == 0 else f"{s}-{n}")
+        seen[s] = n + 1
+    return out
 
 
 def added_lines(vault: Path, course: Path) -> list[tuple[Path, str]]:
@@ -45,13 +67,16 @@ def check(vault: Path, course: Path, lines: list[tuple[Path, str]]) -> tuple[int
     for p in vault.rglob("*"):
         if ".git" not in p.parts:
             index.setdefault(p.name, []).append(p)
-    heads: dict[Path, set[str]] = {}
+    heads: dict[Path, list[str]] = {}
+
+    def heading_list(f: Path) -> list[str]:
+        if f not in heads:
+            heads[f] = [m.group(1) for l in f.read_text(encoding="utf-8", errors="ignore").splitlines()
+                        if (m := HEADING_RE.match(l))]
+        return heads[f]
 
     def headings(f: Path) -> set[str]:
-        if f not in heads:
-            heads[f] = {m.group(1) for l in f.read_text(encoding="utf-8", errors="ignore").splitlines()
-                        if (m := HEADING_RE.match(l))}
-        return heads[f]
+        return set(heading_list(f))
 
     n, bad = 0, []
     for f, line in lines:
@@ -74,6 +99,20 @@ def check(vault: Path, course: Path, lines: list[tuple[Path, str]]) -> tuple[int
                 bad.append(f"MISSING {f.name}: {m.group(0)[:120]}")
             elif anchor and not anchor.startswith("#page") and cands[0].suffix == ".md" \
                     and anchor[1:].strip() not in headings(cands[0]):
+                bad.append(f"ANCHOR  {f.name}: {m.group(0)[:120]}")
+        for m in MD_LINK_RE.finditer(line):
+            raw = m.group(1).strip()
+            if raw.startswith("<") and raw.endswith(">"):
+                raw = raw[1:-1]
+            if not raw or URL_RE.match(raw):
+                continue
+            n += 1
+            path, _, anchor = raw.partition("#")
+            target = (f.parent / unquote(path)) if path else f
+            if not target.exists():
+                bad.append(f"MISSING {f.name}: {m.group(0)[:120]}")
+            elif anchor and not anchor.startswith("page=") and target.suffix == ".md" \
+                    and unquote(anchor) not in slugs(heading_list(target)):
                 bad.append(f"ANCHOR  {f.name}: {m.group(0)[:120]}")
     return n, bad
 

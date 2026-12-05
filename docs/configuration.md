@@ -8,7 +8,8 @@ All configuration lives in the vault at `.claude/skills/ilias-sync/` (also when 
 | --- | --- |
 | `active_semester` | Selects the course table `courses/<semester>.toml`. `WS2026` = winter term 2026/27, `SS2027` = summer term 2027. |
 | `language` | Language of script messages and reports: `en` or `zh`. The environment variable `STUDY_NOTES_LANG` overrides it. |
-| `note_language` | Language the agent writes notes and question banks in, e.g. `English`, `Deutsch`, `中文`. |
+| `note_language` | Language the agent writes notes and question banks in. `"course"` (default): each course in the language of its lecture slides, detected once per course by `ilias_sync.py language <key>` and stored in the course table. Or one language name for all courses, e.g. `English`, `Deutsch`, `中文`. A course's own `note_language` in the course table always wins. |
+| `link_style` | `"markdown"` (default): standard links `[text](path.md#anchor)` with GitHub-style anchors, `![](image.png)`, collapsible answers in `<details>`; works on GitHub, in VS Code, Typora and most Markdown viewers. `"obsidian"`: `[[wikilinks]]`, `![[image.png]]` and callouts. **Obsidian users should set `obsidian`.** Choose before the first integration; existing notes are not converted (`check_links.py` checks both forms). Sync reports and `latest.md` follow it too. |
 | `[paths].mirror_dir` | Where PFERD keeps its download mirror. Must be outside the vault. |
 | `[paths].report_dir` | Sync reports (Markdown + JSON), relative to the vault. |
 | `[paths].archive_dir` | Old versions of replaced files, relative to the vault. Duplicates and non-study files sorted out of `_neu/` go to sibling folders of it. |
@@ -46,6 +47,7 @@ complete_md  = "algo_complete.md"        # optional; default: the only *_complet
 enabled      = true
 mode         = "dry-run"                 # "dry-run" (report only) or "apply"
 added        = 2026-10-01
+# note_language = "Deutsch"              # optional; set by `ilias_sync.py language algo`; overrides the global note_language
 
   [[course.source]]
   title = "24500 – Algorithmen I"        # the title exactly as `discover` prints it
@@ -63,7 +65,7 @@ added        = 2026-10-01
 #   extra     = { tutor = "Uebung" }      # extra folder → category: only used to recognise local files
 ```
 
-Validation (any violation → exit code 2 with the offending entry): unique `key`; at least one `source` per course, `(key, dir)` unique and `title` unique in the table; `local_folder` without `/`, `\`, `..` or a leading `.`; `mode` and `default_category` from the allowed values; `semester` equal to the file name and the target semester; all patterns compile; `dirs` keys from `Vorlesung`, `Uebung`, `Altklausur`, `extra` with relative paths.
+Validation (any violation → exit code 2 with the offending entry): unique `key`; at least one `source` per course, `(key, dir)` unique and `title` unique in the table; `local_folder` without `/`, `\`, `..` or a leading `.`; `mode` and `default_category` from the allowed values; `semester` equal to the file name and the target semester; all patterns compile; `note_language` a non-empty single-line string other than `course`; `dirs` keys from `Vorlesung`, `Uebung`, `Altklausur`, `extra` with relative paths.
 
 A missing `local_folder` is not an error; that course only gets a report.
 

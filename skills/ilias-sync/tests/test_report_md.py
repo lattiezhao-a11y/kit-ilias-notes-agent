@@ -85,6 +85,11 @@ class Render(unittest.TestCase):
         self.assertIn("[[Courses/Algo/Vorlesung/14_strings.pdf]]", md)
         self.assertNotIn("未向 vault 复制任何文件", md)
         self.assertIn("需要时说「增量整合 Algo」", md)
+        # Standard Markdown: the same link, relative to the report's folder.
+        std = rm.render({**RUN, "mode": "apply"}, [cp(es, mode="apply", reason=None)], {"algo": notes}, self.vault,
+                        "markdown", "reports")
+        self.assertIn("[Courses/Algo/Vorlesung/14_strings.pdf](../Courses/Algo/Vorlesung/14_strings.pdf)", std)
+        rm.render(RUN, [], {}, self.vault)  # reset the module's link style for the other tests
 
     def test_warnings_edition_and_failure(self):
         ed = {"local": {"SS2025": 13}, "remote": {"WS2026": 10}, "title": None, "dominant_local": "SS2025",

@@ -117,6 +117,22 @@ class TableValidation(Base):
             with self.subTest(bad=bad):
                 self.bad(COURSE.replace("enabled = true", "enabled = true\n" + bad), needle)
 
+    def test_note_language(self):
+        self.table(COURSE.replace("enabled = true", 'enabled = true\nnote_language = " Deutsch "'))
+        self.assertEqual(self.load().courses[0].note_language, "Deutsch")
+        self.table(COURSE)
+        self.assertIsNone(self.load().courses[0].note_language)
+        for bad in ('note_language = ""', 'note_language = "course"', 'note_language = 1', 'note_language = "a\\nb"'):
+            with self.subTest(bad=bad), self.assertRaises(ConfigError):
+                self.table(COURSE.replace("enabled = true", "enabled = true\n" + bad))
+                self.load()
+
+    def test_link_style(self):
+        self.assertEqual(config.link_style({}), "markdown")
+        self.assertEqual(config.link_style({"link_style": "obsidian"}), "obsidian")
+        with self.assertRaises(ConfigError):
+            config.link_style({"link_style": "wiki"})
+
     def test_semester_mismatch_in_file(self):
         self.table(COURSE, header='schema = 1\nsemester = "SS2026"\n')
         with self.assertRaisesRegex(ConfigError, "与目标学期 WS2026 不一致"):

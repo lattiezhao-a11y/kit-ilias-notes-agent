@@ -25,7 +25,8 @@ class Summary(unittest.TestCase):
         subprocess.run(g + ["add", "-A"], check=True)
         subprocess.run(g + ["commit", "-q", "-m", "w"], check=True)
         self.settings = self.v / "settings.toml"
-        self.settings.write_text('[paths]\nchanges_dir = "notes/changes"\nreport_dir = "R"\n', encoding="utf-8")
+        self.settings.write_text('link_style = "obsidian"\n[paths]\nchanges_dir = "notes/changes"\nreport_dir = "R"\n',
+                                 encoding="utf-8")
 
     def test_lists_changed_courses(self):
         text = ws.build(self.v, "2000-01-01", "2026-12-06", self.settings)
@@ -34,6 +35,13 @@ class Summary(unittest.TestCase):
         self.assertIn("`kurs_complete.md`", text)
         self.assertNotIn("VL01.md", text)  # _md is a conversion artifact, not a note change
         self.assertIn("[[notes/changes/2026-12-06_Kurs]]", text)
+
+    def test_markdown_links_are_relative_to_latest_md(self):
+        self.settings.write_text('link_style = "markdown"\n[paths]\nchanges_dir = "notes/changes"\nreport_dir = "R"\n',
+                                 encoding="utf-8")
+        text = ws.build(self.v, "2000-01-01", "2026-12-06", self.settings)
+        self.assertIn("[2026-12-06_Kurs](2026-12-06_Kurs.md)", text)
+        self.assertNotIn("[[", text)
 
     def test_nothing_changed(self):
         self.assertIn("本周没有课程笔记或题库变化", ws.build(self.v, "2090-01-01", "2090-01-07", self.settings))

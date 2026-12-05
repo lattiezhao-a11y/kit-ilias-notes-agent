@@ -8,6 +8,7 @@ The working directory is the vault root. The skills live in `.claude/skills/` (C
    - `CONFIRM <course> key=<key>` lines: courses held back by the bulk update guard (a new edition would replace many files). Only these need the user; list them with the command `sync <key> --confirm-bulk-update <key>`. A "new edition detected" note in a report *without* a `CONFIRM` line is informational: the new term's files are arriving week by week and were imported normally.
    - Read the sync reports named on the `REPORT` lines (the `.md` with the same name): note files left in `_neu` and errors.
 2. **Integrate course by course** (one at a time, in alphabetical order of the course folder): handle the new and changed files listed by `source_manifest.py status`, following course-consolidate Step 0.
+   - First run course-consolidate `note_style.py <course dir>` for the note language and link style. Exit 3: run `ilias_sync.py language <key>`, use the detected language and list it under "Needs your attention" so the user can change it; if it cannot be detected, skip the course and list it there.
    - Do the usefulness check before writing. Collect only tasks from the 8 most recent exams; keep old tasks that are already in the banks.
    - For a lot of material, give chapters to read-only subagents that write drafts in the `apply_drafts.py` format to a temporary folder. Review them, then write with `apply_drafts.py --write --backup-dir <archive parent>/note-backups/<date>/<course>`.
    - After writing, run `heading_diff.py` on every changed file, then `check_links.py`.

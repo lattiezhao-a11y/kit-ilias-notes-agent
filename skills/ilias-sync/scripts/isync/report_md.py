@@ -4,6 +4,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from . import links
 from .i18n import L
 from .plan import CoursePlan, Entry
 from .report_json import counts, projected
@@ -29,8 +30,14 @@ def code(s: str) -> str:
     return f"{fence}{pad}{s}{pad}{fence}"
 
 
+# Link style and the report's own folder (vault-relative), set by render() for the links in one report.
+_STYLE = {"style": "obsidian", "base": ""}
+
+
 def link(vault_rel: str) -> str:
-    return code(vault_rel) if re.search(r"[|\[\]#^]", vault_rel) else f"[[{vault_rel}]]"
+    if re.search(r"[|\[\]#^]", vault_rel):
+        return code(vault_rel)
+    return links.link(_STYLE["style"], vault_rel, _STYLE["base"])
 
 
 def git_tracked_pdf(vault: Path, vault_rel: str) -> bool:
@@ -201,7 +208,10 @@ def course_section(cp: CoursePlan, notes: dict, vault: Path, dry_run_report: boo
     return out + [""]
 
 
-def render(run: dict, plans: list[CoursePlan], notes: dict[str, dict], vault: Path) -> str:
+def render(run: dict, plans: list[CoursePlan], notes: dict[str, dict], vault: Path,
+           style: str = "obsidian", base: str = "") -> str:
+    """style: "obsidian" or "markdown"; base: the report's folder relative to the vault (for relative links)."""
+    _STYLE.update(style=style, base=base)
     mode = run["mode"]
     fetch = run["fetch"]
     out = ["---", "type: ilias-sync-report", f"run_id: {run['run_id']}", f"mode: {mode}",

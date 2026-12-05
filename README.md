@@ -1,5 +1,7 @@
 # ilias-study-notes
 
+English | [中文](README.zh.md)
+
 Agent skills that keep your course notes in step with KIT ILIAS, every week, without you doing anything.
 
 1. **ilias-sync** downloads new lecture slides, exercise sheets, tutorials and old exams from [KIT ILIAS](https://ilias.studium.kit.edu) with [PFERD](https://github.com/Garmelon/PFERD), files them into `Courses/<course>/` in your notes vault (an [Obsidian](https://obsidian.md) vault or any folder of Markdown files), and archives the old version of every file it replaces.
@@ -42,6 +44,10 @@ It runs `doctor`, creates the PFERD environment, asks for your KIT user name and
 
 The first sync of a course only produces a report. After you have looked at it, the agent switches the course to `apply`.
 
+**Notes language.** By default each course's notes are written in the language of its lecture slides: German slides give German notes, English slides give English notes. The agent detects this once per course and tells you; you can change it per course (`ilias_sync.py language <key> --set English`) or set one language for all courses with `note_language`. Original task texts and official solutions are never translated.
+
+**Obsidian or not.** Notes use standard Markdown links by default (`[text](file.md#heading)`, `<details>` for collapsed solutions), so they work on GitHub, in VS Code, Typora or any Markdown viewer. If you use [Obsidian](https://obsidian.md), set `link_style = "obsidian"` to get `[[wikilinks]]` and callouts instead, before the first integration (existing notes are not converted).
+
 ## Weekly automation
 
 ```sh
@@ -61,7 +67,8 @@ See [docs/configuration.md](docs/configuration.md). The most important settings 
 
 ```toml
 language = "en"               # script messages and reports: "en" or "zh"
-note_language = "English"     # the language the agent writes your notes in
+note_language = "course"      # "course" = each course in its own language, or one language for all, e.g. "English"
+link_style = "markdown"       # "markdown" or "obsidian"
 [paths]
 mirror_dir  = "~/ilias-mirror"
 report_dir  = "ilias-sync/reports"
@@ -91,6 +98,13 @@ The tests use a fake PFERD and temporary folders; they don't touch ILIAS or your
 - KIT ILIAS only (PFERD's `kit-ilias-web` crawler).
 - The layout under `Courses/<course>/` (Vorlesung, Uebung, Altklausur) follows German course material; other layouts can be mapped per course with `dirs`.
 - The integration quality depends on the agent. Review the change lists, especially entries marked as unofficial or doubtful.
+
+## Acknowledgements
+
+- [PFERD](https://github.com/Garmelon/PFERD) (MIT) by Garmelon and contributors does all the downloading from ILIAS.
+- [MinerU](https://github.com/opendatalab/MinerU) (Apache 2.0 with additional terms) by OpenDataLab converts PDFs to Markdown.
+
+Both are installed separately by you; this repository contains none of their code.
 
 ## License
 

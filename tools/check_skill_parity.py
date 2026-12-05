@@ -3,7 +3,7 @@
 
 Usage: python3 tools/check_skill_parity.py <english SKILL.md> <translated SKILL.md>
 
-Compares what an agent acts on, not the wording: the number of `##` sections, the
+Compares what an agent acts on, not the wording: the number of `##` sections (outside code blocks), the
 script files mentioned (`*.py`, `*.sh`), the command-line options (`--flag`) and the
 ilias_sync.py sub-commands in the command table. Exit code 0 when they match, 1 otherwise.
 """
@@ -14,7 +14,7 @@ from pathlib import Path
 
 def facts(text: str) -> dict[str, set[str] | int]:
     return {
-        "sections": len(re.findall(r"^## ", text, re.M)),
+        "sections": len(re.findall(r"^## ", re.sub(r"^```.*?^```", "", text, flags=re.M | re.S), re.M)),
         "scripts": set(re.findall(r"\b[\w-]+\.(?:py|sh)\b", text)),
         "options": set(re.findall(r"(?<![\w-])--[a-z][a-z-]+", text)),
         "commands": set(re.findall(r"^\| `([a-z]+)(?: [^`]*)?` \|", text, re.M)),
