@@ -31,8 +31,8 @@ Markdown style: paths are relative to the folder of the file that contains the l
 
 The result is one course note organised by topic, plus separate question banks for exercises and for old exams. Everything must be usable for solving problems, and every explanation, example and exam hint must be backed by the course material.
 
-- Proofs and derivations are left out of a new consolidation unless old exams ask for them.
-- Formula topics get a worked example with real numbers; algorithm topics get the mechanism plus a trace.
+- The notes are for learning, not a formula list. Every formula gets its **derivation idea**: 2–5 lines on where it comes from (e.g. "Simpson's rule integrates the parabola through three points instead of f"). Full formal proofs are written only when old exams ask for them, and folded.
+- Formula and method topics follow the learning chain in Step 6; algorithm topics get the mechanism plus a trace.
 - This is material maintenance: it never runs tests, grades or updates learning progress.
 
 ## Step 0: incremental mode (a `_complete.md` exists and material was added or updated)
@@ -63,11 +63,11 @@ Called automatically by `ilias-sync` after a sync, or when the user says "integr
 5. **Subagents draft, the main session writes**: for changes across several chapters, give each chapter to a read-only subagent ("read `_md` → usefulness check → draft additions"). Subagents write drafts to a temporary folder and **never modify the vault**; the main session reviews every block, then writes, backs up and checks. With only a few files, do it yourself. Start subagents only after the course's `_md` is complete. Integrate one course at a time.
    - **Draft format**: blocks that `scripts/apply_drafts.py` understands (full description in its docstring): `@@ BANK: <path inside the course>` (omit for the main note) + `@@ UNDER: <heading line exactly as in the target file | END>` (optionally `@@ AFTER:` to disambiguate) + content + `@@@`; corrections use `@@ FIX` with fenced `OLD:` / `NEW:` (OLD must occur exactly once in the target). A complete new bank file is written separately and added with `--new draft=target`. Tell subagents the format and to append to the draft file after each part, so an interruption loses nothing.
    - **Writing**: `python3 scripts/apply_drafts.py <course dir> <drafts…> [--new …]` first as a dry run; when every target matches, add `--write --backup-dir <archive parent>/note-backups/<date>/<course>`. If any block doesn't match, nothing is written. Line endings of each file are kept; consecutive blocks with the same target keep their order.
-   - **Checks after writing**: `python3 scripts/heading_diff.py <backup> <file>` for every changed file; `python3 scripts/check_links.py <vault> <course dir> [new files…]` checks that every new link resolves. Commit only files with real changes (`git diff --ignore-cr-at-eol --name-only`).
+   - **Checks after writing**: `python3 scripts/note_audit.py <vault> <course dir> --backup-dir <backup> [--files <new files…>]` checks the acceptance criteria 1, 4–7 (Step 8) on the changed sections, including links (`check_links.py`) and removed or renamed headings (`heading_diff.py`); fix every finding or say in the change list why it stays. Then the reader review for criteria 2 and 3 (Step 8). Commit only files with real changes (`git diff --ignore-cr-at-eol --name-only`).
 6. **New lecture material** goes into the matching chapter, following the writing rules below.
 7. **Exercises**: new-term exercise sheets, solutions and exams are added as **new tasks** to the matching bank with the term in the heading (e.g. "SS2026 · Blatt 03 · Aufgabe 2"); tasks from older terms are **kept**, never deleted or rewritten. If a solution already contains the task text, take the task from it.
 8. **Exercise-class and tutorial slides**: examples and tasks → question bank (heading with source and term); explanations and walkthroughs → a collapsed callout `> [!example]- Tutorial 05: <topic>` in the matching note section. Don't copy what the lecture already says.
-9. **Source markers**: every changed or new paragraph (including new bank tasks) ends with an invisible comment `<!-- src: <path inside the course>.pdf p.<page> -->` (`p.12-14` for ranges, `;` between sources). Don't add markers to old content.
+9. **Source markers**: every changed or new paragraph (including new bank tasks) ends with an invisible comment `<!-- src: <path inside the course>.pdf p.<page> -->` (`p.12-14` for ranges, `;` between sources); supplements that are not from the lecture use `<!-- src: supplement -->`. Don't add markers to old content.
 10. **Finish**: if `heading_diff` reports 🔴 removed or possibly renamed headings, list them in the change list and **tell the user before anything is published**; wait for confirmation (other programs link to headings). Then record with `source_manifest.py record --files <integrated files…> --sections <section headings…> --mode incremental`; resolve removed or renamed sources with `resolve` after the user confirmed. Run `status` again: nothing should be pending.
 11. **Change list**: write `<changes_dir>/<YYYY-MM-DD>_<course folder>.md` listing changed or new sections (exact heading text), new tasks (bank file + heading) and the material and pages each is based on. It is not written into `_complete.md`.
 12. If more than half of the course material changed, or the manifest is missing and the user doesn't accept a baseline, fall back to the full workflow below and say why.
@@ -133,10 +133,21 @@ Start with an overview and a chapter map, then write each topic with the structu
 
 | Type | Required content |
 | --- | --- |
-| Formula | purpose → formula and conditions → symbols → full worked example with real numbers → sanity check |
+| Formula / method | the learning chain below |
 | Algorithm / data structure | intuition and problem solved → step-by-step mechanism and invariants → the lecture's pseudocode with line comments → trace or figure → complexity and exam hints |
 | Definition | purpose, exact definition, needed terms; no forced numeric example |
 
+**Learning chain** (required for every named formula or method, in this order; no style may drop a step, a compact style only shortens each step):
+1. the problem it solves;
+2. intuition or a geometric picture;
+3. derivation idea (2–5 lines; the full proof only if exams ask, folded);
+4. the formula, each symbol explained on first use;
+5. when to use it and its prerequisites;
+6. a complete worked example with real numbers, then a sanity check;
+7. common mistakes.
+
+- **Families of methods** (e.g. rectangle, midpoint, trapezoid and Simpson's rule): give each method its own subsection with the full chain, then close with a comparison table (accuracy/order, cost, when to use). The table comes after the individual explanations and never replaces them.
+- **Thin lecture material**: when the slides only state a formula, add the standard textbook explanation (derivation idea, picture), labelled in `note_language` as a supplement that is not from the lecture (e.g. "Supplement (not in the lecture)") and marked `<!-- src: supplement -->`. Use the lecture's notation and never contradict its results. Don't search the web for it.
 - Examples are computed step by step to the end; every branch shown.
 - Each topic gets at most two practice links, each to an exact task (see Step 6.5). If there's no real task, say so; never invent task numbers or empty anchors.
 - Before overwriting, keep a backup `<course>_complete.backup.md` (timestamped if the name exists).
@@ -212,8 +223,19 @@ For a large course, first finish one representative topic completely (content, s
 
 ## Step 8: final check and delivery
 
+**Acceptance criteria** (all must hold before a consolidation counts as done; incremental runs check the changed sections only):
+1. Every display formula has a sentence before it saying what it computes.
+2. Every named formula or method has the learning chain of Step 6 (intuition, derivation idea, prerequisites, worked example with numbers).
+3. Every family of methods is explained one by one, then compared in a table.
+4. At most 3 display formulas in a row without text between them.
+5. Each topic has at most 2 practice links, each to a specific task.
+6. New content has source markers; supplements are labelled and marked `<!-- src: supplement -->`.
+7. Links resolve and no heading was removed or renamed.
+
+`scripts/note_audit.py` checks 1 and 4–7 (`--all` for a full consolidation). Criteria 2 and 3 need reading: give each changed section (each chapter for a full consolidation) to a read-only subagent that reads it like a student who has not attended the course and lists, per formula or method, which step of the learning chain is missing or not understandable, and every method family without individual explanations. The main session fixes what it reports.
+
 1. Check coverage of the material, sources of formulas and examples, and the classification of both banks; mark gaps explicitly.
 2. List figures that are required by Step 5.5 but missing (section, what is missing, why).
-3. Check every link target, heading anchor and image reference in the note and both banks (not just a sample); `scripts/check_links.py` helps.
+3. Run `scripts/note_audit.py <vault> <course dir> --all` and the reader review above; check every link target, heading anchor and image reference in the note and both banks (not just a sample).
 4. Back up, then update the final note; report topics, material read, number of tasks and open items.
 5. Delete only this run's temporary files and merged drafts; never delete the user's files.
