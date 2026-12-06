@@ -125,7 +125,7 @@ def cmd_find_old(args) -> int:
     root, _, m, _ = _loaded(args)
     archive = Path(args.archive) if args.archive else root.parent.parent / L("ForAgent/归档/ilias_旧版", "ilias-sync/archive") / root.name
     for p in ml.find_old(m, args.path, archive):
-        print(p)
+        print(p.as_posix())
     return 0
 
 

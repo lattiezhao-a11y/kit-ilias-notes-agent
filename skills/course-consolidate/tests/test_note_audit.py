@@ -1,5 +1,7 @@
 """note_audit.py: formula intro/run, practice links, source markers, links and headings."""
+import os
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -7,6 +9,17 @@ import unittest
 from pathlib import Path
 
 import note_audit as na
+
+
+def rmtree(path) -> None:
+    """shutil.rmtree that also removes read-only files (git objects on Windows)."""
+    def retry(func, p, _exc):
+        os.chmod(p, stat.S_IWRITE)
+        func(p)
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=retry)
+    else:
+        shutil.rmtree(path, onerror=retry)
 
 GOOD = """# K
 ## 1. Integration
@@ -32,7 +45,7 @@ def codes(findings):
 class Formula(unittest.TestCase):
     def setUp(self):
         self.d = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, self.d)
+        self.addCleanup(rmtree, self.d)
 
     def audit(self, text, added=None, name="kurs_complete.md"):
         p = self.d / name
@@ -77,7 +90,7 @@ class Formula(unittest.TestCase):
 class Cli(unittest.TestCase):
     def test_git_mode_links_and_headings(self):
         v = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, v)
+        self.addCleanup(rmtree, v)
         c = v / "Courses/Kurs"
         c.mkdir(parents=True)
         note = c / "kurs_complete.md"
@@ -91,7 +104,7 @@ class Cli(unittest.TestCase):
         shutil.copy(note, backup / "kurs_complete.md")
         note.write_text("# K\n## 1. B\nold\nNew [[kurs_complete#9 Fehlt]] <!-- src: a.pdf p.1 -->\n", encoding="utf-8")
         out = subprocess.run([sys.executable, str(Path(na.__file__)), str(v), str(c), "--backup-dir", str(backup)],
-                             capture_output=True, text=True)
+                             capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
         self.assertIn("C7 HEADING", out.stdout)
         self.assertIn("C7 LINK", out.stdout)
