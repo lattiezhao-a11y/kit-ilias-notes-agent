@@ -135,7 +135,7 @@ def ready(vault: Path, args, pending=md_convert.pending, start=md_convert.start,
     for folder, key in blocked(loaded):
         print(f"CONFIRM {folder} key={key}")
     for r in reps:
-        print(f"REPORT {r.relative_to(vault)}")
+        print(f"REPORT {r.relative_to(vault).as_posix()}")
     return 3 if left else 0
 
 

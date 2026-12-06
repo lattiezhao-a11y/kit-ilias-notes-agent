@@ -17,21 +17,13 @@ For KIT students. You keep studying; your agent ([Claude Code](https://claude.co
 
 ## Before and after
 
-What the lecture slide gives you (Numerik, conjugate gradients, slide 11, as extracted):
+What the lecture slide gives you (Numerik, conjugate gradients):
 
-> **Hauptidee.** Löse iterativ eindimensionale quadratische Minimierungsprobleme: Gegeben: Suchrichtung $d^k$ und Iterierte $x^k$. Gesucht: $\alpha$ mit $\Phi(x^k+\alpha d^k)$ minimal und neue Suchrichtung $d^{k+1}$ mit $\langle d^{k+1},d^k\rangle_A=0$. Setze: $x^{k+1}=x^k+\alpha_kd^k$ mit $\alpha_k=\frac{\langle r^k,d^k\rangle}{\langle d^k,d^k\rangle_A}$ und $d^{k+1}=r^{k+1}+\beta_kd^k$ mit $\beta_k=-\frac{\langle r^{k+1},d^k\rangle_A}{\langle d^k,d^k\rangle_A}$.
+![Lecture slide: the cg method as a list of formulas](docs/images/cg-before.png)
 
 What ends up in your notes (excerpt; full section in [references/examples/formula.md](skills/course-consolidate/references/examples/formula.md)):
 
-> **Main line in one sentence:** turn $Ax=b$ into "find the lowest point of the bowl-shaped function $\Phi$", then walk to the lowest point along mutually conjugate directions, each direction only once, so at most $N$ steps are needed.
->
-> This section uses one example throughout: $A=\begin{pmatrix}1&-1\\-1&3\end{pmatrix}$, $b=\begin{pmatrix}1\\1\end{pmatrix}$, solution $x^*=(2,1)$.
->
-> **Intuition.** The gradient of $\Phi(x)=\tfrac12x^\top Ax-x^\top b$ is $Ax-b$, so the lowest point of $\Phi$ and the solution of $Ax=b$ are the same point. […] In a long, narrow elliptical bowl, steepest descent **zigzags**: the second step spoils what the first step had already optimised.
->
-> **Derivation idea.** 1. A round bowl is easy: walk along $x_1$, then along $x_2$, and the second walk does not spoil the first, because the directions are perpendicular. 2. Make the elliptical bowl round first: directions that are perpendicular in the round coordinates satisfy $u^\top Av=0$ in the original ones. Such directions are called **conjugate**. […]
->
-> **Worked example, common mistakes, steepest descent vs. cg table** follow.
+![Note: main line, intuition, derivation idea, worked example and common mistakes](docs/images/cg-after.png)
 
 ## Why not just …
 

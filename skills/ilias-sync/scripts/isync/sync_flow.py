@@ -145,7 +145,7 @@ def sync(vault: Path, args: argparse.Namespace) -> int:
         print(info["detail"], file=sys.stderr)
     if moves:
         print(L(f"_neu 自动归类：移动 {sum(1 for m in moves if m['to'])} 份，留下 {sum(1 for m in moves if not m['to'])} 份", f"_neu auto-sort: moved {sum(1 for m in moves if m['to'])}, left {sum(1 for m in moves if not m['to'])}"))
-    print(f"REPORT {md_path.relative_to(vault)}")
+    print(f"REPORT {md_path.relative_to(vault).as_posix()}")
     applied_roots = [root for p, root in results if p.effective_mode == "apply"]
     if applied_roots and not os.environ.get("ISYNC_NO_MD_CONVERT"):
         print(md_convert.start(applied_roots, cfg.mirror / "logs" / f"{rid}_pdf_to_md.log",

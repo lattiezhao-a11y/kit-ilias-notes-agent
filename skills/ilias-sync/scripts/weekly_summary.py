@@ -90,7 +90,7 @@ def main(argv=None) -> int:
     out = vault / dirs()[0] / "latest.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(build(vault, a.since, a.date), encoding="utf-8")
-    print(L(f"已写 {out.relative_to(vault)}", f"Wrote {out.relative_to(vault)}"))
+    print(L(f"已写 {out.relative_to(vault).as_posix()}", f"Wrote {out.relative_to(vault).as_posix()}"))
     return 0
 
 

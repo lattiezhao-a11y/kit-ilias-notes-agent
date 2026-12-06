@@ -317,7 +317,7 @@ def run_folder(folder: Path, force: bool, dry: bool, timeout: float) -> int:
     md_dirs = sorted({d.parent for d in seen} | set(folder.rglob("_md")))
     orphans = sorted(p for d in md_dirs if d.is_dir() for p in d.glob("*.md") if p not in seen)
     for o in orphans:
-        print(L(f"ORPHAN {o.relative_to(folder)}（没有对应的 PDF，未删除）", f"ORPHAN {o.relative_to(folder)} (no matching PDF, not deleted)"))
+        print(L(f"ORPHAN {o.relative_to(folder).as_posix()}（没有对应的 PDF，未删除）", f"ORPHAN {o.relative_to(folder).as_posix()} (no matching PDF, not deleted)"))
     done = count["NEW"] + count["STALE"] + count["FORCE"]
     print(f"{'would convert' if dry else 'converted'} {done} (new {count['NEW']}, stale {count['STALE']}, "
           f"force {count['FORCE']}), skipped {count['SKIP']}, too big {count['BIG']}, failed {count['FAIL']}")

@@ -74,7 +74,7 @@ def sort_neu(vault: Path, report: dict, archive_dir: str, review_regex: str,
             dup = find_duplicate(f, it.get("sha256") or _sha(f), idx)
             if dup:
                 target, rule = archive_root / L("ilias_重复", "ilias_duplicates") / folder / name, \
-                    L(f"与已有文件相同：{dup.relative_to(vault)}", f"same as existing file: {dup.relative_to(vault)}")
+                    L(f"与已有文件相同：{dup.relative_to(vault).as_posix()}", f"same as existing file: {dup.relative_to(vault).as_posix()}")
             elif GRADES_RE.search(name):
                 target, rule = archive_root / L("ilias_非学习资料", "ilias_not_study_material") / folder / name, L("成绩/分数表", "grade/score table")
             elif review.search(it.get("ilias_path") or "") or review.search(name):

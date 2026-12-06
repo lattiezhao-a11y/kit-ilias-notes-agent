@@ -1,0 +1,40 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+html,body{margin:0;background:#fff}
+body{font:16px/1.6 -apple-system,"Segoe UI","Noto Sans","Helvetica Neue",Arial,sans-serif;color:#1f2328;width:860px;padding:24px;box-sizing:border-box}
+.tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:12px}
+.card{border:1px solid #d0d7de;border-radius:10px;padding:22px 26px}
+h3{margin:0 0 12px;font-size:22px}
+p{margin:0 0 12px} ol{margin:0 0 12px;padding-left:22px} li{margin-bottom:6px}
+table{border-collapse:collapse;margin:6px 0 14px;font-size:15px} td,th{border:1px solid #d0d7de;padding:5px 10px;text-align:left} th{background:#f6f8fa}
+.muted{color:#59636e;font-size:14px}
+.katex{font-size:1.06em;white-space:nowrap}
+body{zoom:2}
+</style></head><body>
+<span class="tag" style="background:#dafbe1;color:#1a7f37">After · your note</span>
+<div class="card">
+<h3>7.2 Conjugate gradients (cg-Verfahren)</h3>
+<p><b>Main line in one sentence:</b> turn $Ax=b$ into “find the lowest point of the bowl-shaped function $\Phi$”, then walk to the bottom along mutually conjugate directions, each only once, so at most $N$ steps are needed.</p>
+<p>One example throughout: $A=\begin{pmatrix}1&-1\\-1&3\end{pmatrix}$, $b=\begin{pmatrix}1\\1\end{pmatrix}$, solution $x^*=(2,1)^\top$.</p>
+<p><b>Intuition.</b> The gradient of $\Phi(x)=\tfrac12x^\top Ax-x^\top b$ is $Ax-b$, so the bottom of $\Phi$ <i>is</i> the solution of $Ax=b$. In a long, narrow elliptical bowl, steepest descent <b>zigzags</b>: the second step spoils what the first had already optimised.</p>
+<p><b>Derivation idea.</b></p>
+<ol>
+<li><b>A round bowl is easy:</b> walk along $x_1$, then along $x_2$; the second walk doesn’t spoil the first, because the directions are perpendicular.</li>
+<li><b>Make the ellipse round first:</b> directions perpendicular in the round coordinates satisfy $u^\top Av=0$ in the original ones. They are called <b>conjugate</b>.</li>
+<li><b>Conjugate directions don’t interfere,</b> so each coefficient is fixed once, and $\mathbb R^N$ has at most $N$ of them: at most $N$ steps.</li>
+</ol>
+<p><b>Example</b> (start $x^0=0$):</p>
+<table>
+<tr><th>Step</th><th>Compute</th><th>Result</th></tr>
+<tr><td>0</td><td>$r^0=d^0=b-Ax^0$, $\;\alpha_0=\frac{\langle r^0,r^0\rangle}{\langle d^0,Ad^0\rangle}=\frac22$</td><td>$x^1=(1,1)^\top$</td></tr>
+<tr><td>0</td><td>$r^1=(1,-1)^\top$, $\;\beta_0=1$, $\;d^1=r^1+\beta_0d^0$</td><td>$d^1=(2,0)^\top$</td></tr>
+<tr><td>1</td><td>$\alpha_1=\frac{2}{4}$, $\;x^2=x^1+\alpha_1d^1$</td><td>$(2,1)^\top=x^*$ ✓</td></tr>
+</table>
+<p><b>Common mistakes.</b> The denominator of $\alpha_k$ is $\langle d^k,d^k\rangle_A=(d^k)^\top Ad^k$, not $\|d^k\|^2$. “Symmetric” alone is not enough: check positive definiteness too.</p>
+</div>
+<p class="muted" style="margin-top:10px">Excerpt. The full section also has: when to use it, the convergence rate, a comparison with steepest descent, and the proof the exam asks for (folded).</p>
+<script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}]});</script>
+</body></html>

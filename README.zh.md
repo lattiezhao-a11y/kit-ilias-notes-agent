@@ -17,21 +17,13 @@
 
 ## 前后对比
 
-讲义原文（Numerik，共轭梯度法，第 11 页，提取后的文字）：
+讲义原文（Numerik，共轭梯度法）：
 
-> **Hauptidee.** Löse iterativ eindimensionale quadratische Minimierungsprobleme: Gegeben: Suchrichtung $d^k$ und Iterierte $x^k$. Gesucht: $\alpha$ mit $\Phi(x^k+\alpha d^k)$ minimal und neue Suchrichtung $d^{k+1}$ mit $\langle d^{k+1},d^k\rangle_A=0$. Setze: $x^{k+1}=x^k+\alpha_kd^k$ mit $\alpha_k=\frac{\langle r^k,d^k\rangle}{\langle d^k,d^k\rangle_A}$ und $d^{k+1}=r^{k+1}+\beta_kd^k$ mit $\beta_k=-\frac{\langle r^{k+1},d^k\rangle_A}{\langle d^k,d^k\rangle_A}$.
+![讲义：cg 法只有一串公式](docs/images/cg-before.png)
 
-整理进笔记后（节选；完整一节见 [references/examples/formula.md](skills/course-consolidate/references/examples/formula.md)，英文）：
+整理进笔记后（节选，英文；完整一节见 [references/examples/formula.md](skills/course-consolidate/references/examples/formula.md)）：
 
-> **一句话主线：**把解 $Ax=b$ 变成"找碗形函数 $\Phi$ 的最低点"，再沿一组两两共轭的方向走向最低点，每个方向只走一次，所以最多 $N$ 步。
->
-> 本节全程用一个例子：$A=\begin{pmatrix}1&-1\\-1&3\end{pmatrix}$，$b=\begin{pmatrix}1\\1\end{pmatrix}$，解 $x^*=(2,1)$。
->
-> **直觉。** $\Phi(x)=\tfrac12x^\top Ax-x^\top b$ 的梯度是 $Ax-b$，所以 $\Phi$ 的最低点就是 $Ax=b$ 的解。[…] 在又长又窄的椭圆碗里，最速下降会**来回折线**：第二步把第一步已经调好的方向又弄乱了。
->
-> **推导思路。** 1. 圆碗很简单：先沿 $x_1$ 走到最低，再沿 $x_2$ 走，第二步不会破坏第一步，因为两个方向垂直。2. 先把椭圆碗变圆：在变圆后的坐标里垂直的两个方向，回到原坐标满足 $u^\top Av=0$，这样的方向叫**共轭**。[…]
->
-> 后面还有**算例、常见错误、最速下降与 cg 的对比表**。
+![笔记：一句话主线、直觉、推导思路、算例和常见错误](docs/images/cg-after.png)
 
 ## 为什么不直接……
 

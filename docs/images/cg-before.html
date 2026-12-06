@@ -1,0 +1,28 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+html,body{margin:0;background:#fff}
+body{font:16px/1.6 -apple-system,"Segoe UI","Noto Sans","Helvetica Neue",Arial,sans-serif;color:#1f2328;width:860px;padding:24px;box-sizing:border-box}
+.tag{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:999px;margin-bottom:12px}
+.card{border:1px solid #d0d7de;border-radius:10px;padding:22px 26px}
+h3{margin:0 0 12px;font-size:22px}
+p{margin:0 0 12px} ol{margin:0 0 12px;padding-left:22px} li{margin-bottom:6px}
+table{border-collapse:collapse;margin:6px 0 14px;font-size:15px} td,th{border:1px solid #d0d7de;padding:5px 10px;text-align:left} th{background:#f6f8fa}
+.muted{color:#59636e;font-size:14px}
+.katex{font-size:1.06em;white-space:nowrap}
+body{zoom:2}
+</style></head><body>
+<span class="tag" style="background:#eaeef2;color:#59636e">Before · lecture slide</span>
+<div class="card" style="background:#fafbfc">
+<h3>Hauptidee</h3>
+<p>Löse iterativ eindimensionale quadratische Minimierungsprobleme:</p>
+<p><b>Gegeben:</b> Suchrichtung $d^k\in\mathbb R^N\setminus\{0\}$ und Iterierte $x^k\in\mathbb R^N$</p>
+<p><b>Gesucht:</b> $\alpha\in\mathbb R$ mit $\Phi(x^k+\alpha d^k)$ minimal und neue Suchrichtung $d^{k+1}$ mit $\langle d^{k+1},d^k\rangle_A=0$</p>
+<p><b>Setze:</b> $x^{k+1}=x^k+\alpha_kd^k$ mit $\alpha_k=\dfrac{\langle r^k,d^k\rangle}{\langle d^k,d^k\rangle_A}$ und $d^{k+1}=r^{k+1}+\beta_kd^k$ mit $\beta_k=-\dfrac{\langle r^{k+1},d^k\rangle_A}{\langle d^k,d^k\rangle_A}$.</p>
+<p><b>Bemerkung:</b> Es gilt $r^{k+1}\neq0\Rightarrow d^{k+1}\neq0$</p>
+</div>
+<p class="muted" style="margin-top:10px">Numerik, conjugate gradients: the whole method on one slide, no picture, no reason, no example.</p>
+<script>renderMathInElement(document.body,{delimiters:[{left:"$$",right:"$$",display:true},{left:"$",right:"$",display:false}]});</script>
+</body></html>
