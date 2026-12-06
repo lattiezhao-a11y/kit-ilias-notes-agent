@@ -6,13 +6,13 @@ English | [中文](README.zh.md)
 
 For KIT students. You keep studying; your agent ([Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex)) fetches what was uploaded to ILIAS this week and works it into notes that explain things, in the style you want.
 
-*Built by a KIT student whose Numerik slides kept handing over formulas with no word on where they came from or when to use them.*
+*KIT slides are endless, dense, and don't speak human. So let them turn into notes that look the way you like, automatically.*
 
 ## Why use it
 
+- **Your notes, your way.** Before the first note, the agent interviews you: what the notes are for (learning or revising), a note you already like, how much structure, what to fold, how many examples, proofs or not, tone, what you can't stand. It turns the answers into a style file, shows you a pilot section from one of your courses, and adjusts it until you say it fits. Every later note follows it. Two presets (detailed and compact) are the starting points; you can redo the interview any time.
 - **Zero effort.** It runs on its own every Sunday. If your laptop was off, the run is caught up at the next boot or login. Afterwards `latest.md` tells you which courses changed and what needs your attention.
 - **Notes you can learn from, not formula dumps.** Every formula and method follows the same chain: the problem it solves → an intuition or picture → the idea of the derivation → the formula with every symbol explained → when to use it → a worked example with numbers → common mistakes. Related methods get a comparison table. Each note is checked twice: a script counts what can be counted (no formula without an introducing sentence, a source page for every addition), and a second agent reads it as a beginner and flags every sentence it cannot follow.
-- **Your style.** Layout, numbering, icons, what gets folded, amount of detail and tone come from one Markdown style file. Two presets ship with it (detailed and compact), or the agent writes one for you from a short interview or a note you already like.
 - **Exercises and old exams sorted by topic.** Tasks from exercise sheets, tutorials and old exams go into question banks grouped by topic, and each section of your notes links to the tasks that practise it.
 
 ## Before and after
@@ -82,11 +82,13 @@ It runs `doctor`, creates the PFERD environment, asks for your KIT user name and
 
 > Sync ILIAS.
 
-The first sync of a course only produces a report. After you have looked at it, the agent switches the course to `apply`.
+The first sync of a course only produces a report. After you have looked at it, the agent switches the course to `apply`. Before it writes your first note, it asks you how your notes should look (a few rounds of numbered questions, then a pilot section); you can also start this yourself:
+
+> Set up my note style.
 
 **Notes language.** By default each course's notes are written in the language of its lecture slides: German slides give German notes, English slides give English notes. The agent detects this once per course and tells you; you can change it per course (`ilias_sync.py language <key> --set English`) or set one language for all courses with `note_language`. Original task texts and official solutions are never translated.
 
-**Note style.** How notes look (course overview, numbering, icons, what gets folded, amount of detail, tone) comes from a style file. The default is [`styles/detailed.md`](skills/course-consolidate/styles/detailed.md); [`styles/compact.md`](skills/course-consolidate/styles/compact.md) is a shorter revision style. Copy one to `.claude/skills/course-consolidate/note-style.md` and edit it. Whatever the style, every formula and method is explained with its intuition, derivation idea, prerequisites and a worked example ([reference sections](skills/course-consolidate/references/examples/)).
+**Note style.** How notes look (course overview, numbering, icons, what gets folded, amount of detail, tone) comes from a style file. The default is [`styles/detailed.md`](skills/course-consolidate/styles/detailed.md); [`styles/compact.md`](skills/course-consolidate/styles/compact.md) is a shorter revision style. The style interview ([questions](skills/course-consolidate/references/style-interview.md)) writes your own `.claude/skills/course-consolidate/note-style.md`; you can also copy a preset there and edit it by hand. Whatever the style, every formula and method is explained with its intuition, derivation idea, prerequisites and a worked example ([reference sections](skills/course-consolidate/references/examples/)).
 
 **Obsidian or not.** Notes use standard Markdown links by default (`[text](file.md#heading)`, `<details>` for collapsed solutions), so they work on GitHub, in VS Code, Typora or any Markdown viewer. If you use [Obsidian](https://obsidian.md), set `link_style = "obsidian"` to get `[[wikilinks]]` and callouts instead, before the first integration (existing notes are not converted).
 

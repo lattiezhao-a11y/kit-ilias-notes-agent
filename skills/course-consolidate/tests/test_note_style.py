@@ -56,6 +56,21 @@ class Resolve(unittest.TestCase):
         own.write_text("# mine\n", encoding="utf-8")
         self.assertEqual(ns.style_file(self.v), own)
 
+    def test_style_setup_line(self):
+        import contextlib, io
+        self.setup('note_language = "English"\n')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ns.main(["--vault", str(self.v), str(self.v / "Courses/Algo")])
+        self.assertIn("style_setup=needed", out.getvalue())
+        own = self.v / ".claude/skills/course-consolidate/note-style.md"
+        own.parent.mkdir(parents=True)
+        own.write_text("# mine\n", encoding="utf-8")
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ns.main(["--vault", str(self.v), str(self.v / "Courses/Algo")])
+        self.assertNotIn("style_setup", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

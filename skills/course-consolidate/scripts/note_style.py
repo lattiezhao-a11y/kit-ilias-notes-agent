@@ -12,10 +12,10 @@ Reads <vault>/.claude/skills/ilias-sync/settings.toml and the course table of it
   run `ilias_sync.py language <key>` to detect it from the lecture slides, then run this again.
 - link_style: `link_style` in settings, "markdown" (default) or "obsidian".
 - style: the note style file to follow, <vault>/.claude/skills/course-consolidate/note-style.md if it exists,
-  else this skill's styles/detailed.md.
+  else this skill's styles/detailed.md; then `style_setup=needed` is printed too (the user has not chosen a style yet).
 
-Output: `note_language=<value>`, `link_style=<value>`, `style=<path>` and `course_key=<key>` (when the course is
-in the table).
+Output: `note_language=<value>`, `link_style=<value>`, `style=<path>`, `style_setup=needed` (no own style yet) and
+`course_key=<key>` (when the course is in the table).
 Exit codes: 0 resolved; 3 note language unknown (the reason and what to do are printed); 2 configuration problem.
 """
 import argparse
@@ -82,7 +82,10 @@ def main(argv=None) -> int:
         return 2
     print(f"note_language={lang or '?'}")
     print(f"link_style={style}")
-    print(f"style={style_file(Path(a.vault).resolve())}")
+    sf = style_file(Path(a.vault).resolve())
+    print(f"style={sf}")
+    if sf == DEFAULT_STYLE:
+        print("style_setup=needed")
     if key:
         print(f"course_key={key}")
     print(("# " if lang else "") + why, file=sys.stdout if lang else sys.stderr)

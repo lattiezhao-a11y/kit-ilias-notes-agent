@@ -6,13 +6,13 @@
 
 给 KIT 学生用。你只管学；你的 AI 代理（[Claude Code](https://claude.com/claude-code) 或 [Codex](https://github.com/openai/codex)）会把 ILIAS 本周新上传的资料取回来，按你想要的风格整理进讲得明白的笔记里。
 
-*作者是一名 KIT 学生：Numerik 的讲义总是只给公式，不说公式从哪来、什么时候用，于是做了这个。*
+*KIT 的 Folien 又多又难读，而且还不讲人话，所以一键把它改成你自己喜欢的样子。*
 
 ## 为什么用它
 
+- **你的笔记，按你的样子来。** 写第一份笔记之前，代理会先问你：笔记用来学还是复习、有没有你喜欢的笔记、要多少结构、哪些折叠、例题多少、要不要证明、什么语气、你受不了什么。它把回答写成一份风格文件，用你的一门课排一节试点给你看，改到你满意为止。之后的每份笔记都照它来。两套预设（详细版、精简版）只是起点，随时可以重新问一遍。
 - **零操作。** 每周日自己运行。电脑当时关着，下次开机或登录后会补跑。跑完后 `latest.md` 告诉你哪些课变了、哪些事需要你处理。
 - **能学懂的笔记，不是公式堆。** 每个公式和方法都按同一条链讲：它解决什么问题 → 直觉或图像 → 推导思路 → 公式和每个符号的意思 → 什么时候用 → 带数字的算例 → 常见错误。相关的几种方法最后有对比表。每份笔记查两遍：脚本查能数的（公式前必须有引出的句子、每处新增都有来源页），另一个代理以初学者身份读一遍，指出每一句读不懂的地方。
-- **你的风格。** 版式、编号、图标、哪些内容折叠、详略和语气都写在一个 Markdown 风格文件里。自带两套预设（详细版和精简版），也可以让代理通过几个问题或你喜欢的一份笔记，为你写一份。
 - **练习和历年考题按知识点归类。** 练习、Tutorium 和历年考卷里的题按知识点放进题库，笔记的每一节都链接到练这一节的题。
 
 ## 前后对比
@@ -82,11 +82,13 @@ python3 kit-ilias-notes-agent/install.py /path/to/your/vault
 
 > 同步 ILIAS。
 
-每门课第一次同步只出报告。你看过报告后，代理才会把这门课切换到 `apply`（真正导入）。
+每门课第一次同步只出报告。你看过报告后，代理才会把这门课切换到 `apply`（真正导入）。写第一份笔记之前，它会先问你笔记要长什么样（几轮编号问题，再给一节试点）；你也可以自己开始：
+
+> 设置我的笔记风格。
 
 **笔记用什么语言。** 默认每门课用它讲义的语言写：德语讲义写德语笔记，英语讲义写英语笔记。代理会在每门课第一次同步后识别一次并告诉你；你可以逐门课改（`ilias_sync.py language <key> --set English`），也可以用 `note_language` 给所有课定一种语言。原题题面和官方答案始终保留原文，不翻译。
 
-**笔记风格。** 笔记长什么样（课程总览、编号、图标、折叠什么、详略、语气）由一份风格文件决定。默认是 [`styles/detailed.md`](skills/course-consolidate/styles/detailed.md)，[`styles/compact.md`](skills/course-consolidate/styles/compact.md) 是更短的复习版。把其中一份复制到 `.claude/skills/course-consolidate/note-style.md` 再改就行。不管用哪种风格，每个公式和方法都会讲直观理解、推导思路、使用前提，并给带数字的例子（见[范例](skills/course-consolidate/references/examples/)）。
+**笔记风格。** 笔记长什么样（课程总览、编号、图标、折叠什么、详略、语气）由一份风格文件决定。默认是 [`styles/detailed.md`](skills/course-consolidate/styles/detailed.md)，[`styles/compact.md`](skills/course-consolidate/styles/compact.md) 是更短的复习版。风格问答（[问题清单](skills/course-consolidate/references/style-interview.md)，英文）会写出你自己的 `.claude/skills/course-consolidate/note-style.md`；也可以把一份预设复制过去手动改。不管用哪种风格，每个公式和方法都会讲直观理解、推导思路、使用前提，并给带数字的例子（见[范例](skills/course-consolidate/references/examples/)）。
 
 **用不用 Obsidian 都行。** 默认笔记用标准 Markdown 链接（`[文字](文件.md#标题)`，答案用 `<details>` 折叠），在 GitHub、VS Code、Typora 或任何 Markdown 阅读器里都能用。如果你用 [Obsidian](https://obsidian.md)，在第一次整合前设 `link_style = "obsidian"`，就会改用 `[[wikilink]]` 和 callout（已经写好的笔记不会自动转换）。
 

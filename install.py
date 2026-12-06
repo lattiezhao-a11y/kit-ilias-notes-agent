@@ -57,7 +57,7 @@ def main(argv=None) -> int:
         return 2
     install(vault, code_only=len(argv) == 2)
     print(f"Installed into {vault / '.claude' / 'skills'} and {vault / '.agents' / 'skills'}.")
-    print(f"Next: run 'python3 .claude/skills/ilias-sync/scripts/ilias_sync.py doctor' in {vault}.")
+    print(f"Next: in {vault}, ask your agent to 'set up ilias-sync', then 'set up my note style'.")
     return 0
 
 
