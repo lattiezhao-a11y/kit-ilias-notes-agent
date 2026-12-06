@@ -132,7 +132,7 @@ class Ops(Base):
         self.cli("resolve", "--apply-renames")
         put(self.root, "Vorlesung/_01.pdf", b"one v2")
         code, out, _ = self.cli("find-old", "Vorlesung/_01.pdf", "--archive", str(archive))
-        self.assertEqual((code, out.strip()), (0, str(archive / "Vorlesung/01__2026-12-03.pdf")))
+        self.assertEqual((code, out.strip()), (0, (archive / "Vorlesung/01__2026-12-03.pdf").as_posix()))
         self.assertEqual(self.cli("find-old", "Vorlesung/02.pdf", "--archive", str(archive))[1], "")
         self.assertEqual(self.cli("find-old", "Vorlesung/nope.pdf", "--archive", str(archive))[0], 2)
 
