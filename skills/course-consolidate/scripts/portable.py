@@ -163,7 +163,7 @@ def pdf_page_count(path: Path) -> int | None:
     tool = shutil.which("pdfinfo")
     if tool:
         try:
-            out = subprocess.run([tool, str(path)], capture_output=True, text=True, errors="replace", timeout=60).stdout
+            out = subprocess.run([tool, str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60).stdout
             for line in out.splitlines():
                 if line.startswith("Pages:"):
                     return int(line.split()[1])

@@ -13,6 +13,7 @@ from isync.config import Config, ConfigError, Course, Source
 from tests.test_config import CFG_ROOT
 
 import tomllib
+from tests.fs import POSIX_MODES
 
 VENV_PY = paths.VENV / "bin" / "python"
 EVIL = ['A"B', "C\\D", "E (F) [G]", 'X" --> evil', "Algorithmen I", "Ü – Übung 2026-27"]
@@ -40,7 +41,7 @@ class Render(unittest.TestCase):
         self.assertEqual(set(cp.sections()), {"auth:kit", "crawl:discover", "crawl:kit"})
         self.assertEqual(set(cp["auth:kit"]) - set(cp.defaults()), {"type", "username", "keyring_name"})
         self.assertEqual(cp["auth:kit"]["username"], "uabcd")
-        self.assertEqual(cp.defaults()["working_dir"], "/home/x/ilias mirror")
+        self.assertEqual(cp.defaults()["working_dir"], str(Path("/home/x/ilias mirror")))
         self.assertEqual(cp["crawl:kit"]["redownload"], "always-smart")
         self.assertEqual(cp["crawl:kit"]["task_delay"], "0.5")
 
@@ -116,7 +117,7 @@ class RenderValidation(unittest.TestCase):
 
     def test_placeholder_text_inside_values(self):
         cp = parse(pferd_cfg.render(cfg([], mirror="/tmp/@USERNAME@"), []))
-        self.assertEqual(cp.defaults()["working_dir"], "/tmp/@USERNAME@")
+        self.assertEqual(cp.defaults()["working_dir"], str(Path("/tmp/@USERNAME@")))
         self.assertEqual(cp["auth:kit"]["username"], "uabcd")
 
 
@@ -126,9 +127,11 @@ class WritePrivate(unittest.TestCase):
             p = Path(t) / "state" / "pferd.generated.cfg"
             pferd_cfg.write_private(p, "a")
             pferd_cfg.write_private(p, "b")
-            self.assertEqual(p.read_text(), "b")
-            self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600)
-            self.assertEqual(stat.S_IMODE(os.stat(p.parent).st_mode), 0o700)
+            self.assertEqual(p.read_text(encoding="utf-8"), "b")
+            if POSIX_MODES:
+                self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600)
+            if POSIX_MODES:
+                self.assertEqual(stat.S_IMODE(os.stat(p.parent).st_mode), 0o700)
             self.assertEqual(sorted(os.listdir(p.parent)), ["pferd.generated.cfg"])
 
     def test_symlink_at_old_fixed_temp_name_untouched(self):
@@ -139,8 +142,8 @@ class WritePrivate(unittest.TestCase):
             p.parent.mkdir()
             (p.parent / ".cfg.tmp").symlink_to(victim)
             pferd_cfg.write_private(p, "new")
-            self.assertEqual(victim.read_text(), "keep")
-            self.assertEqual(p.read_text(), "new")
+            self.assertEqual(victim.read_text(encoding="utf-8"), "keep")
+            self.assertEqual(p.read_text(encoding="utf-8"), "new")
 
     def test_existing_symlink_target_untouched(self):
         with tempfile.TemporaryDirectory() as t:
@@ -151,9 +154,10 @@ class WritePrivate(unittest.TestCase):
             p.symlink_to(victim)
             os.chmod(victim, 0o644)
             pferd_cfg.write_private(p, "new")
-            self.assertEqual(victim.read_text(), "keep")
+            self.assertEqual(victim.read_text(encoding="utf-8"), "keep")
             self.assertFalse(p.is_symlink())
-            self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600)
+            if POSIX_MODES:
+                self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600)
 
 
 if __name__ == "__main__":

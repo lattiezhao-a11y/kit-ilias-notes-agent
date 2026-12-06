@@ -41,7 +41,7 @@ class Folder(unittest.TestCase):
     def test_first_run_then_all_skipped(self):
         code, out = self.run_ep()
         self.assertEqual((code, sorted(self.calls)), (0, ["01.pdf", "02.pdf", "sub/03.pdf"]))
-        self.assertEqual((self.d / "_txt/03.txt").read_text(), "text of 03.pdf")
+        self.assertEqual((self.d / "_txt/03.txt").read_text(encoding="utf-8"), "text of 03.pdf")
         self.calls.clear()
         code, out = self.run_ep()
         self.assertEqual(self.calls, [])
@@ -76,7 +76,7 @@ class Folder(unittest.TestCase):
         code, out = self.run_ep()
         self.assertIn("WARN 同名 PDF", out)
         self.assertTrue((self.d / "_txt/01.txt").exists())
-        self.assertEqual((self.d / "_txt/Original__01.txt").read_text(), "text of 01.pdf")
+        self.assertEqual((self.d / "_txt/Original__01.txt").read_text(encoding="utf-8"), "text of 01.pdf")
         self.assertEqual(ep.txt_path_for(self.d / "Original/01.pdf", self.d), self.d / "_txt/Original__01.txt")
         self.assertEqual(ep.txt_path_for(self.d / "01.pdf", self.d), self.d / "_txt/01.txt")
 

@@ -9,6 +9,7 @@ from pathlib import Path
 from isync import layout, scan
 from isync.config import ConfigError
 from tests.fixtures import course, make_files
+from tests.fs import CASE_SENSITIVE, NFD_DISTINCT
 from tests.test_config import CFG_ROOT
 
 SETTINGS = tomllib.loads((CFG_ROOT / "settings.toml").read_text(encoding="utf-8"))
@@ -55,6 +56,7 @@ class Resolve(Base):
         self.assertIn("Uebung", lay.to_create)
         self.assertEqual(lay.category_of("vorlesung/v.pdf"), "Vorlesung")
 
+    @unittest.skipUnless(CASE_SENSITIVE, "file system ignores case")
     def test_twin_dirs_ambiguous(self):
         make_files(self.root, {"Vorlesung/a.pdf": "a", "vorlesung/b.pdf": "b"})
         self.assertTrue(self.lay().ambiguous)
@@ -72,6 +74,7 @@ class Resolve(Base):
         self.assertEqual(lay.missing_extra, ["nope"])
         self.assertEqual(lay.category_of("Uebung/Original/Klausur/k.pdf"), "Altklausur")
 
+    @unittest.skipUnless(CASE_SENSITIVE, "file system ignores case")
     def test_twin_in_middle_segment_keeps_tail(self):
         make_files(self.root, {"Uebung/Original/a.pdf": "a", "uebung/b.pdf": "b", "Uebung/Aufgabe/x.pdf": "x"})
         lay = self.lay()
@@ -79,6 +82,7 @@ class Resolve(Base):
         self.assertEqual(len(lay.ambiguous), 1)
         self.assertEqual(lay.category_of("Uebung/Aufgabe/x.pdf"), "其他")
 
+    @unittest.skipUnless(NFD_DISTINCT, "file system normalises Unicode names")
     def test_nfd_twin_is_ambiguous(self):
         (self.root / "Übung").mkdir(parents=True)
         (self.root / "U\u0308bung").mkdir()

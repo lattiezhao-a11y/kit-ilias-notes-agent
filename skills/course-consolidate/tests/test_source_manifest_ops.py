@@ -20,7 +20,7 @@ class Ops(Base):
         self.mpath = self.root / "algo_complete.sources.json"
 
     def manifest(self):
-        return json.loads(self.mpath.read_text())
+        return json.loads(self.mpath.read_text(encoding="utf-8"))
 
     def test_record_new_and_changed_back_to_zero(self):
         put(self.root, "Vorlesung/03.pdf", b"three")
@@ -81,9 +81,9 @@ class Ops(Base):
         self.cli("resolve", "--apply-renames")
         e = self.manifest()["sources"][0]
         self.assertEqual((e["path"], e["recorded"], e["sections"]), ("Vorlesung/_01.pdf", "2026-01-01", ["## 1. Intro"]))
-        before = self.mpath.read_text()
+        before = self.mpath.read_text(encoding="utf-8")
         self.assertIn("无需处理", self.cli("resolve", "--prune-removed", "--apply-renames")[1])
-        self.assertEqual(self.mpath.read_text(), before)
+        self.assertEqual(self.mpath.read_text(encoding="utf-8"), before)
 
     def test_only_renames_adds_no_removed_log(self):
         (self.root / "Vorlesung/01.pdf").rename(self.root / "Vorlesung/_01.pdf")
@@ -91,10 +91,10 @@ class Ops(Base):
         self.assertNotIn("removed_log", self.manifest())
 
     def test_mixed_files_leave_manifest_untouched(self):
-        before = self.mpath.read_text()
+        before = self.mpath.read_text(encoding="utf-8")
         put(self.root, "Vorlesung/01.pdf", b"changed")
         self.assertEqual(self.cli("record", "--files", "Vorlesung/01.pdf", "Vorlesung/nope.pdf")[0], 2)
-        self.assertEqual(self.mpath.read_text(), before)
+        self.assertEqual(self.mpath.read_text(encoding="utf-8"), before)
 
     def test_relative_course_path_find_old(self):
         vault = self.root.parent

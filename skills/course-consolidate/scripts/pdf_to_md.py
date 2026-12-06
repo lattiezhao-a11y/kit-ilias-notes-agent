@@ -88,7 +88,7 @@ def is_fallback(md: Path) -> bool:
 
 
 def _run(args: list[str], timeout: float) -> tuple[int, str]:
-    r = subprocess.run(args, capture_output=True, text=True, cwd=Path.home(), timeout=timeout)
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=Path.home(), timeout=timeout)
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 

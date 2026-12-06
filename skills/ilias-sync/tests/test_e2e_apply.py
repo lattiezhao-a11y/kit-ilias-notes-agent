@@ -18,23 +18,23 @@ class Apply(E2EBase):
         make_files(self.vault / "Courses/Algo", {"Vorlesung/_txt/04_hashing.txt": "old text", "Vorlesung/_txt/01_intro.txt": "t"})
 
     def state(self):
-        return json.loads((self.mirror / "state/state.json").read_text())
+        return json.loads((self.mirror / "state/state.json").read_text(encoding="utf-8"))
 
     def test_i2_i3_i4_i17_apply_then_idempotent(self):
         before = tree_hash(self.vault)
         code, out, err = self.sync()
         self.assertEqual(code, 0, err)
         algo = self.vault / "Courses/Algo"
-        self.assertEqual((algo / "Vorlesung/04_hashing.pdf").read_text(), "new hashing")
+        self.assertEqual((algo / "Vorlesung/04_hashing.pdf").read_text(encoding="utf-8"), "new hashing")
         backups = list((self.vault / (ARCHIVE_DIR + "Algo/Vorlesung")).glob("04_hashing__*.pdf"))
-        self.assertEqual([b.read_text() for b in backups], ["old hashing"])
+        self.assertEqual([b.read_text(encoding="utf-8") for b in backups], ["old hashing"])
         self.assertFalse((algo / "Vorlesung/_txt/04_hashing.txt").exists())
         self.assertTrue((algo / "Vorlesung/_txt/01_intro.txt").exists())
-        self.assertEqual((algo / "Uebung/Original/blatt_13.pdf").read_text(), "b")
-        self.assertEqual((algo / "_neu/probe.pdf").read_text(), "p")
+        self.assertEqual((algo / "Uebung/Original/blatt_13.pdf").read_text(encoding="utf-8"), "b")
+        self.assertEqual((algo / "_neu/probe.pdf").read_text(encoding="utf-8"), "p")
         self.assertFalse((algo / "Vorlesung/.x.pdf.ilias-tmp").exists())
         self.assertTrue((algo / "algo_complete.sources.json").exists())
-        m = json.loads((algo / "algo_complete.sources.json").read_text())
+        m = json.loads((algo / "algo_complete.sources.json").read_text(encoding="utf-8"))
         self.assertNotIn("Vorlesung/14_strings.pdf", [s["path"] for s in m["sources"]])
         after = tree_hash(self.vault)
         changed = {k for k in set(before) | set(after) if before.get(k) != after.get(k)}
@@ -60,9 +60,9 @@ class Apply(E2EBase):
         self.env["FAKE_PFERD_REPORT"] = json.dumps(rep)
         code, out, _ = self.sync()
         self.assertEqual(self.report(out)[1]["courses"][0]["downgraded_reason"], "bulk_update_guard")
-        self.assertEqual((self.vault / "Courses/Algo/Vorlesung/00.pdf").read_text(), "old0")
+        self.assertEqual((self.vault / "Courses/Algo/Vorlesung/00.pdf").read_text(encoding="utf-8"), "old0")
         self.sync("--confirm-bulk-update", "algo")
-        self.assertEqual((self.vault / "Courses/Algo/Vorlesung/00.pdf").read_text(), "new0")
+        self.assertEqual((self.vault / "Courses/Algo/Vorlesung/00.pdf").read_text(encoding="utf-8"), "new0")
 
     def test_i12_deleted_neu_not_reimported(self):
         self.sync()
@@ -76,12 +76,12 @@ class Apply(E2EBase):
         local = self.vault / "Courses/Algo/Vorlesung/04_hashing.pdf"
         local.write_text("annotated")
         code, out, _ = self.sync()
-        self.assertEqual((local.read_text(), self.report(out)[1]["courses"][0]["counts"]["local_modified"]), ("annotated", 1))
+        self.assertEqual((local.read_text(encoding="utf-8"), self.report(out)[1]["courses"][0]["counts"]["local_modified"]), ("annotated", 1))
         (self.mirror / "pferd" / BASE / "Folien/04_hashing.pdf").write_text("newer hashing")
         code, out, _ = self.sync()
-        self.assertEqual(local.read_text(), "annotated")
+        self.assertEqual(local.read_text(encoding="utf-8"), "annotated")
         self.assertEqual(self.report(out)[1]["courses"][0]["counts"]["conflict_local_modified"], 1)
-        self.assertEqual(list((self.vault / "Courses/Algo/_neu").glob("*04_hashing*"))[0].read_text(), "newer hashing")
+        self.assertEqual(list((self.vault / "Courses/Algo/_neu").glob("*04_hashing*"))[0].read_text(encoding="utf-8"), "newer hashing")
 
     def test_i6_backup_failure_keeps_local(self):
         arch = self.vault / (ARCHIVE_DIR + "Algo")
@@ -90,7 +90,7 @@ class Apply(E2EBase):
         self.addCleanup(os.chmod, arch, 0o700)
         code, out, _ = self.sync()
         self.assertEqual(code, 3)
-        self.assertEqual((self.vault / "Courses/Algo/Vorlesung/04_hashing.pdf").read_text(), "old hashing")
+        self.assertEqual((self.vault / "Courses/Algo/Vorlesung/04_hashing.pdf").read_text(encoding="utf-8"), "old hashing")
         md, data = self.report(out)
         self.assertEqual(data["courses"][0]["counts"]["error"], 1)
         self.assertIn("❌ 错误", md)
@@ -100,7 +100,7 @@ class Apply(E2EBase):
         (self.mirror / "pferd" / BASE / "Folien/04_hashing.pdf").write_text("v3")
         st = self.state()
         self.sync()
-        backups = sorted(p.read_text() for p in (self.vault / (ARCHIVE_DIR + "Algo/Vorlesung")).glob("04_hashing__*"))
+        backups = sorted(p.read_text(encoding="utf-8") for p in (self.vault / (ARCHIVE_DIR + "Algo/Vorlesung")).glob("04_hashing__*"))
         self.assertEqual(backups, ["new hashing", "old hashing"])
         self.assertIsNotNone(st)
 

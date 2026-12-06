@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from isync import md_convert
+from isync import md_convert, portable
 
 
 class Start(unittest.TestCase):
@@ -34,7 +34,8 @@ class Start(unittest.TestCase):
         self.assertIn("后台转换 5 份", msg)
         args, kw = self.spawned[0]
         self.assertEqual(args[-2:], [str(self.d / "A"), str(self.d / "B")])
-        self.assertTrue(kw["start_new_session"])
+        for k, v in portable.detached().items():
+            self.assertEqual(kw[k], v)
         self.assertTrue((self.d / "log/x.log").exists())
 
     def test_uses_systemd_run_with_memory_cap(self):

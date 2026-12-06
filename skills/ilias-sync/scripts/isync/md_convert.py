@@ -36,7 +36,7 @@ def wrap_systemd(cmd: list[str], log: Path, which=shutil.which) -> list[str] | N
 def pending(roots: list[Path], script: Path = SCRIPT, run=subprocess.run) -> int:
     """Count PDFs still to convert via --dry-run (does not call MinerU, fast)."""
     r = run([sys.executable, "-I", str(script), *map(str, roots), "--dry-run"],
-            capture_output=True, text=True, timeout=300)
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     if r.returncode != 0:
         raise RuntimeError((r.stderr or r.stdout).strip()[-300:] or f"exit {r.returncode}")
     return sum(int(n) for n in COUNT_RE.findall(r.stdout))

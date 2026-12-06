@@ -63,6 +63,8 @@ def _signal_group(pgid: int, sig: int) -> bool:
         os.killpg(pgid, sig)
     except ProcessLookupError:
         return False
+    except PermissionError:  # macOS: the group only holds an exited (zombie) leader
+        return False
     return True
 
 

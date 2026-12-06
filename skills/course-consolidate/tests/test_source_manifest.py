@@ -88,7 +88,7 @@ class Lifecycle(Base):
     def test_init_then_unchanged(self):
         s = self.status()
         self.assertEqual((s["state"], s["unchanged"], s["stale"], s["baseline"]), ("ok", 2, False, "bootstrap"))
-        m = json.loads((self.root / "algo_complete.sources.json").read_text())
+        m = json.loads((self.root / "algo_complete.sources.json").read_text(encoding="utf-8"))
         self.assertEqual({x["mode"] for x in m["sources"]}, {"bootstrap"})
 
     def test_init_refuses_existing(self):
@@ -111,7 +111,7 @@ class Lifecycle(Base):
 
     def test_excluded_entries(self):
         m_path = self.root / "algo_complete.sources.json"
-        m = json.loads(m_path.read_text())
+        m = json.loads(m_path.read_text(encoding="utf-8"))
         put(self.root, "Vorlesung/00_orga.pdf", b"orga")
         m["excluded"].append({"path": "Vorlesung/00_orga.pdf", "sha256": ml.sha256_of(self.root / "Vorlesung/00_orga.pdf"),
                               "reason": "r", "recorded": "2026-12-05"})

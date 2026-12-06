@@ -92,7 +92,7 @@ def converter_running(run=subprocess.run) -> bool:
         return False
     try:
         r = run(["systemctl", "--user", "list-units", "ilias-pdf2md-*", "--state=active", "--no-legend", "--plain"],
-                capture_output=True, text=True, timeout=30)
+                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     except (OSError, subprocess.TimeoutExpired):
         return False
     return bool(r.stdout.strip())

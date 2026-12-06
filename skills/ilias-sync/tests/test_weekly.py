@@ -16,7 +16,7 @@ class Ready(unittest.TestCase):
         self.v = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.v)
         self.settings = self.v / "settings.toml"
-        self.settings.write_text(f'[paths]\nreport_dir = "R"\nmirror_dir = "{self.v}/m"\narchive_dir = "A"\n', encoding="utf-8")
+        self.settings.write_text(f'[paths]\nreport_dir = "R"\nmirror_dir = "{self.v.as_posix()}/m"\narchive_dir = "A"\n', encoding="utf-8")
         for f in ("Kurs", "Zwei"):
             (self.v / "Courses" / f).mkdir(parents=True)
         (self.v / "R").mkdir()

@@ -51,7 +51,7 @@ def keyring_check(python: Path, username: str, timeout_s: float) -> tuple[str, s
     """Return (present|absent|locked, message); the password stays in the check process memory, only whether it exists is returned."""
     try:
         proc = subprocess.Popen([str(python), "-I", "-c", CHECK, username], stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace",
                                 **portable.new_group())
     except OSError as e:
         return "locked", L(f"无法运行 keyring 检查（{python}）：{e}", f"Cannot run the keyring check ({python}): {e}")

@@ -47,12 +47,12 @@ def ci_lookup(root: Path, rel: str) -> tuple[str, bool, list[str]]:
         hits = sorted(e.name for e in d.iterdir() if e.is_dir() and not e.is_symlink()
                       and fold(e.name) == fold(seg)) if d.is_dir() else []
         if len(hits) > 1:
-            return (str(real.joinpath(*segs[i:])), False,
-                    [L(f"{'、'.join(str(real / h) for h in hits)} 仅大小写不同", f"{', '.join(str(real / h) for h in hits)} differ only in case")])
+            return (real.joinpath(*segs[i:]).as_posix(), False,
+                    [L(f"{'、'.join((real / h).as_posix() for h in hits)} 仅大小写不同", f"{', '.join((real / h).as_posix() for h in hits)} differ only in case")])
         if not hits:
-            return str(real.joinpath(*segs[i:])), True, []
+            return real.joinpath(*segs[i:]).as_posix(), True, []
         real = real / hits[0]
-    return str(real), False, []
+    return real.as_posix(), False, []
 
 
 def check_settings(settings: dict) -> tuple[dict, re.Pattern]:

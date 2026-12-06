@@ -34,7 +34,7 @@ def stamp_file(vault: Path) -> Path:
 def done_this_week(vault: Path, now: datetime.datetime) -> bool:
     f = stamp_file(vault)
     try:
-        last = datetime.datetime.fromisoformat(f.read_text().strip())
+        last = datetime.datetime.fromisoformat(f.read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
         return False
     return last >= last_due(now)

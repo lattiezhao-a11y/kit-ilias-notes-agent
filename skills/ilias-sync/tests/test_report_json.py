@@ -13,6 +13,7 @@ from isync import report_json as rj
 from isync.match import Item
 from isync.plan import CoursePlan, Entry
 from tests.fixtures import course, make_files
+from tests.fs import CASE_SENSITIVE, POSIX_MODES
 from tests.test_match_early import L, M
 
 
@@ -57,7 +58,9 @@ class Counts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             p = Path(t) / "reports" / "r.json"
             rj.write_text(p, "x")
-            self.assertEqual((p.read_text(), stat.S_IMODE(os.stat(p).st_mode)), ("x", 0o644))
+            self.assertEqual(p.read_text(encoding="utf-8"), "x")
+            if POSIX_MODES:
+                self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o644)
             self.assertEqual(os.listdir(p.parent), ["r.json"])
 
 
@@ -80,12 +83,13 @@ class Bridge(unittest.TestCase):
         self.assertIsNone(mb.init_baseline(c, self.root))
         self.assertEqual(mb.notes_status(course(folder="X"), self.root.parent / "X")["state"], "no_folder")
 
+    @unittest.skipUnless(CASE_SENSITIVE, "file system ignores case")
     def test_dirs_and_complete_passed(self):
         make_files(self.root, {"vorlesung/v.pdf": "v", "a_complete.md": "#", "b_complete.md": "#"})
         c = course(dirs={"Vorlesung": "vorlesung"})
         c.complete_md = "b_complete.md"
         self.assertIsNone(mb.init_baseline(c, self.root))
-        m = json.loads((self.root / "b_complete.sources.json").read_text())
+        m = json.loads((self.root / "b_complete.sources.json").read_text(encoding="utf-8"))
         self.assertIn(("vorlesung/v.pdf", "Vorlesung"), [(s["path"], s["category"]) for s in m["sources"]])
 
     def test_script_missing_is_error_state(self):

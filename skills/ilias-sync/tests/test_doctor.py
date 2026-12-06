@@ -11,6 +11,7 @@ from unittest import mock
 from isync import doctor, paths
 from tests.test_config import COURSE, Base
 from tests.test_runner import FAKE
+from tests.fs import CASE_SENSITIVE
 
 if os.name == "nt":  # the fake PFERD and keyring helpers are executable shell/Python scripts with a shebang
     raise unittest.SkipTest("needs POSIX executables as test doubles")
@@ -60,6 +61,7 @@ class Doctor(Base):
         self.assertEqual(code, 2)
         self.assertIn("❌ source_manifest.py", out)
 
+    @unittest.skipUnless(CASE_SENSITIVE, "file system ignores case")
     def test_layout_twin_dirs(self):
         (self.vault / "Courses" / "Algo" / "Vorlesung").mkdir()
         (self.vault / "Courses" / "Algo" / "vorlesung").mkdir()

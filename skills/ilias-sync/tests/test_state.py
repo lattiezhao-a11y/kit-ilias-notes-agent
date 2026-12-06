@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 from isync import state
+from tests.fs import POSIX_MODES
 
 
 class State(unittest.TestCase):
@@ -27,7 +28,8 @@ class State(unittest.TestCase):
         state.record_delivered(s, "algo", "Algo", "bb", "Courses/Algo/_neu/b.pdf", "r1")
         state.save(self.m, s)
         p = state.state_path(self.m)
-        self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600)
+        if POSIX_MODES:
+            self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600)
         back, warn = state.load(self.m)
         self.assertIsNone(warn)
         c = back["courses"]["algo"]
@@ -83,8 +85,9 @@ class State(unittest.TestCase):
                 state.load(self.m)
         names = sorted(n for n in os.listdir(p.parent) if n.startswith("state.json.corrupt-"))
         self.assertEqual(len(names), 3)
-        self.assertEqual(sorted((p.parent / n).read_text() for n in names), ["{1", "{2", "{3"])
+        self.assertEqual(sorted((p.parent / n).read_text(encoding="utf-8") for n in names), ["{1", "{2", "{3"])
 
+    @unittest.skipUnless(POSIX_MODES, "chmod cannot make a folder unreadable on Windows")
     def test_os_errors_surface(self):
         p = state.state_path(self.m)
         p.parent.mkdir()

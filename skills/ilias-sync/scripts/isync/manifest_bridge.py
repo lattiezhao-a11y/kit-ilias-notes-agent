@@ -21,7 +21,7 @@ def _args(course: Course, root: Path) -> list[str]:
 
 def _run(cmd: str, course: Course, root: Path, *extra: str) -> subprocess.CompletedProcess:
     return subprocess.run([sys.executable, str(SCRIPT), cmd, *_args(course, root), *extra], stdin=subprocess.DEVNULL,
-                          capture_output=True, text=True, errors="replace", timeout=300)
+                          capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
 
 
 def notes_status(course: Course, root: Path) -> dict:

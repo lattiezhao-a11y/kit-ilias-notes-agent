@@ -78,11 +78,11 @@ class Local(unittest.TestCase):
         table = root / "courses" / "WS2026.toml"
         table.write_text(ALGO_TABLE, encoding="utf-8")
         cli_add.append_course(root, "WS2026", "dbs", ["Datenbanken"], "Datenbanksysteme", "24516 – Datenbanksysteme")
-        self.assertIn('title = "24516 – Datenbanksysteme"', table.read_text())
-        before = table.read_text()
+        self.assertIn('title = "24516 – Datenbanksysteme"', table.read_text(encoding="utf-8"))
+        before = table.read_text(encoding="utf-8")
         with self.assertRaises(ConfigError):
             cli_add.append_course(root, "WS2026", "dbs", ["x"], "X", "Other")
-        self.assertEqual(table.read_text(), before)
+        self.assertEqual(table.read_text(encoding="utf-8"), before)
         self.assertEqual(cli_add.unique_key("Algo", {"algo"}), "algo-2")
 
 

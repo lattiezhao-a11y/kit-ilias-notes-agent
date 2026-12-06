@@ -11,6 +11,7 @@ from pathlib import Path
 from isync import pferd_report as pr
 from isync.config import Course, Source
 from tests.test_pferd_cfg import VENV_PY
+from tests.fs import POSIX_MODES
 
 
 def course(key, *titles):
@@ -81,7 +82,8 @@ class Snapshots(unittest.TestCase):
         self.assertEqual((snap["found_titles"], snap["pferd_warnings"]), (["Algorithmen I"], 1))
         self.assertEqual(pr.load_snapshot(self.mirror, "WS2026", "bs")["run_id"], "old")
         p = pr.snapshot_path(self.mirror, "WS2026", "algo")
-        self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600)
+        if POSIX_MODES:
+            self.assertEqual(stat.S_IMODE(os.stat(p).st_mode), 0o600)
 
     def test_empty_course_still_found(self):
         c = course("sem", "Leeres Seminar")

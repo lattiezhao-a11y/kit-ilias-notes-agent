@@ -68,7 +68,7 @@ class CourseEdition(unittest.TestCase):
         c = self.cache({"l": "SS2025"})
         c.get("sha1", Path("l"))
         c.save()
-        data = json.loads((self.tmp / "state" / "edition_cache.json").read_text())
+        data = json.loads((self.tmp / "state" / "edition_cache.json").read_text(encoding="utf-8"))
         self.assertEqual(data, {"sha1": "SS2025"})
         with mock.patch.object(ed, "edition_of_pdf", side_effect=AssertionError("不应重算")):
             self.assertEqual(ed.Cache(self.tmp).get("sha1", Path("l")), "SS2025")

@@ -44,7 +44,7 @@ class Run(unittest.TestCase):
     def test_ok_and_permissions(self):
         r, _ = self.run_mode("ok")
         self.assertEqual((r.kind, r.exit_code), ("ok", 0))
-        sess = json.loads((self.mirror / "pferd" / ".session").read_text())
+        sess = json.loads((self.mirror / "pferd" / ".session").read_text(encoding="utf-8"))
         self.assertTrue(sess["sid_is_pid"])
         self.assertEqual(sess["argv"], ["--config", str(self.cfgfile), "-C", "kit"])
         self.assertEqual(sess["no_update"], "1")
@@ -81,12 +81,12 @@ class Run(unittest.TestCase):
     def test_grandchild_killed_after_leader_exits(self):
         r, _ = self.run_mode("grandchild", kill_grace_s=1)
         self.assertEqual(r.kind, "auth_prompt")
-        self.assert_dead(int((self.tmp / "kid.pid").read_text()))
+        self.assert_dead(int((self.tmp / "kid.pid").read_text(encoding="utf-8")))
 
     def test_sigterm_ignored_escalates_to_sigkill(self):
         r, took = self.run_mode("termignore", kill_grace_s=1)
         self.assertEqual(r.kind, "auth_prompt")
-        self.assert_dead(int((self.tmp / "kid.pid").read_text()))
+        self.assert_dead(int((self.tmp / "kid.pid").read_text(encoding="utf-8")))
         self.assertLess(took, 10)
 
     def test_exit_nonzero(self):

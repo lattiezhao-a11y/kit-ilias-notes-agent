@@ -180,7 +180,7 @@ def added_line_numbers(vault: Path, course: Path) -> dict[Path, set[int]]:
     try:
         diff = subprocess.run(["git", "-C", str(vault), "diff", "HEAD", "-U0", "--ignore-cr-at-eol", "--",
                                str(course.resolve().relative_to(vault.resolve()))],
-                              capture_output=True, text=True, check=True).stdout
+                              capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     except (subprocess.CalledProcessError, FileNotFoundError, ValueError):
         return {}
     out, cur, n = {}, None, 0

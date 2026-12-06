@@ -6,6 +6,7 @@ L("中文", "English") so both languages live next to each other in the code.
 """
 import functools
 import os
+import sys
 import tomllib
 from pathlib import Path
 
@@ -19,6 +20,13 @@ def _candidates() -> list[Path]:
     return [SKILL_DIR / "settings.toml", vault_skills / SKILL_DIR.name / "settings.toml",
             vault_skills / "ilias-sync" / "settings.toml", SKILL_DIR.parent / "ilias-sync" / "settings.toml"]
 
+
+if os.name == "nt":  # Windows consoles default to a legacy code page; messages contain umlauts and Chinese
+    for _stream in (sys.stdout, sys.stderr):
+        try:
+            _stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
 
 LANGS = ("en", "zh")
 

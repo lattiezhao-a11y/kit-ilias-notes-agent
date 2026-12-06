@@ -46,7 +46,7 @@ class Discover(Session):
         self.assertIn("- Algorithmen I", out)
         self.assertNotIn("Description.html", out)
         self.assertIn("「Algo」与「Algo_1」", out)
-        cfg = (self.mirror / "state" / "pferd.generated.cfg").read_text()
+        cfg = (self.mirror / "state" / "pferd.generated.cfg").read_text(encoding="utf-8")
         self.assertIn('"Algorithmen I" --> WS2026/algo/main', cfg)
 
     def test_json_output(self):
@@ -71,7 +71,7 @@ class Discover(Session):
                 with mock.patch.object(cli_pferd.sys.stdin, "isatty", return_value=True):
                     code, _, err = self.call(cmd)
                 self.assertEqual(code, 4, cmd)
-        self.assertEqual(old.read_text(), "OLD")
+        self.assertEqual(old.read_text(encoding="utf-8"), "OLD")
 
     def test_pferd_missing_exit_2_without_side_effects(self):
         self.local.write_text(f'username = "u"\nmirror_dir = "{self.mirror}"\npferd_bin = "{self.tmp / "nope"}"\n',

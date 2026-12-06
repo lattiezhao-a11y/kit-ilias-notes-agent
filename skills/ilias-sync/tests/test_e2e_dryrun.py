@@ -55,8 +55,8 @@ class E2EBase(unittest.TestCase):
 
     def report(self, out):
         rel = out.strip().splitlines()[-1].removeprefix("REPORT ")
-        md = (self.vault / rel).read_text()
-        return md, json.loads((self.vault / rel).with_suffix(".json").read_text())
+        md = (self.vault / rel).read_text(encoding="utf-8")
+        return md, json.loads((self.vault / rel).with_suffix(".json").read_text(encoding="utf-8"))
 
 
 
@@ -67,7 +67,7 @@ class E2E(E2EBase):
         self.assertEqual(code, 0, err)
         self.assertEqual(tree_hash(self.vault, skip=REPORT_DIR), before)
         self.assertFalse((self.mirror / "state" / "state.json").exists())
-        snap = json.loads((self.mirror / "state/known/WS2026__algo.json").read_text())
+        snap = json.loads((self.mirror / "state/known/WS2026__algo.json").read_text(encoding="utf-8"))
         self.assertEqual(sorted(snap["files"]), sorted(KNOWN))
         md, data = self.report(out)
         c = data["courses"][0]

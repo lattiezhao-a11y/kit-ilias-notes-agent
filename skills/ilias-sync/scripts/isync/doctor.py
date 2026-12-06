@@ -41,7 +41,7 @@ class Report:
 def _run(cmd: list[str], timeout: float = 30) -> tuple[int, str]:
     """Return (exit code, text): stdout on success, stderr on failure."""
     try:
-        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace",
+        r = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
                            timeout=timeout)
     except (OSError, subprocess.TimeoutExpired) as e:
         return -1, str(e)

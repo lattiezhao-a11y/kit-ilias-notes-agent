@@ -8,12 +8,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import weekly_summary as ws  # noqa: E402
+from tests import fs  # noqa: E402
 
 
 class Summary(unittest.TestCase):
     def setUp(self):
         self.v = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, self.v)
+        self.addCleanup(fs.rmtree, self.v)
         g = ["git", "-C", str(self.v)]
         subprocess.run(g + ["init", "-q"], check=True)
         subprocess.run(g + ["config", "user.email", "t@example.org"], check=True)

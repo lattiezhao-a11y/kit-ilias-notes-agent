@@ -106,5 +106,5 @@ def place(planned: list[tuple[MFile, str]], layout: Layout) -> dict[str, tuple[s
         while fold(name) in on_disk(d) | plan.setdefault(d, set()):
             name, n = _with_suffix(base, n), n + 1
         plan[d].add(fold(name))
-        out[m.mirror_path] = (cat, str(Path(d) / name), note)
+        out[m.mirror_path] = (cat, (Path(d) / name).as_posix(), note)
     return out

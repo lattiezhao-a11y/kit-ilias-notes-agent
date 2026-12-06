@@ -33,7 +33,7 @@ NOTE_RE = re.compile(r"^Courses/([^/]+)/(.+\.md)$")
 
 def changed_files(vault: Path, since: str) -> dict[str, set[str]]:
     out = subprocess.run(["git", "-C", str(vault), "log", f"--since={since} 00:00", "--name-only", "--pretty=format:"],
-                         capture_output=True, text=True, check=True).stdout
+                         capture_output=True, text=True, encoding="utf-8", errors="replace", check=True).stdout
     per: dict[str, set[str]] = defaultdict(set)
     for line in out.splitlines():
         m = NOTE_RE.match(line.strip().strip('"'))

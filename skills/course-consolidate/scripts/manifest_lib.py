@@ -30,7 +30,7 @@ def ci_matches(base: Path, rel: str) -> list[str]:
         for prefix in found:
             d = base / prefix
             if d.is_dir():
-                nxt += [str(Path(prefix) / e.name) for e in sorted(d.iterdir())
+                nxt += [(Path(prefix) / e.name).as_posix() for e in sorted(d.iterdir())
                         if e.is_dir() and not e.is_symlink() and fold(e.name) == fold(seg)]
         found = nxt
     return found

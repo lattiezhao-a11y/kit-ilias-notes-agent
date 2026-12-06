@@ -87,7 +87,7 @@ def sort_neu(vault: Path, report: dict, archive_dir: str, review_regex: str,
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.move(str(f), target)
-            moves.append({"course": folder, "file": name, "to": str(target.relative_to(vault)), "rule": rule,
+            moves.append({"course": folder, "file": name, "to": target.relative_to(vault).as_posix(), "rule": rule,
                           "from": dest})
     done = [m for m in moves if m["to"]]
     if done:
