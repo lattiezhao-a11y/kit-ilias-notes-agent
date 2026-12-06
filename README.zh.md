@@ -2,13 +2,53 @@
 
 [English](README.md) | 中文
 
-一套给 AI 编程代理用的 skill：每周自动把 KIT ILIAS 上的新课程资料同步下来，并整合进你的课程笔记，不需要你动手。
+**每周日新讲义，自己变成自己的专属笔记集。**
 
-1. **ilias-sync**：用 [PFERD](https://github.com/Garmelon/PFERD) 从 [KIT ILIAS](https://ilias.studium.kit.edu) 下载新的讲义、练习、Tutorium 和历年考卷，放进笔记库（[Obsidian](https://obsidian.md) vault，或任何放 Markdown 的文件夹）的 `Courses/<课程>/` 下。被替换的旧版文件都会先归档。
+给 KIT 学生用。你只管学；你的 AI 代理（[Claude Code](https://claude.com/claude-code) 或 [Codex](https://github.com/openai/codex)）会把 ILIAS 本周新上传的资料取回来，按你想要的风格整理进讲得明白的笔记里。
+
+*作者是一名 KIT 学生：Numerik 的讲义总是只给公式，不说公式从哪来、什么时候用，于是做了这个。*
+
+## 为什么用它
+
+- **零操作。** 每周日自己运行。电脑当时关着，下次开机或登录后会补跑。跑完后 `latest.md` 告诉你哪些课变了、哪些事需要你处理。
+- **能学懂的笔记，不是公式堆。** 每个公式和方法都按同一条链讲：它解决什么问题 → 直觉或图像 → 推导思路 → 公式和每个符号的意思 → 什么时候用 → 带数字的算例 → 常见错误。相关的几种方法最后有对比表。每份笔记查两遍：脚本查能数的（公式前必须有引出的句子、每处新增都有来源页），另一个代理以初学者身份读一遍，指出每一句读不懂的地方。
+- **你的风格。** 版式、编号、图标、哪些内容折叠、详略和语气都写在一个 Markdown 风格文件里。自带两套预设（详细版和精简版），也可以让代理通过几个问题或你喜欢的一份笔记，为你写一份。
+- **练习和历年考题按知识点归类。** 练习、Tutorium 和历年考卷里的题按知识点放进题库，笔记的每一节都链接到练这一节的题。
+
+## 前后对比
+
+讲义原文（Numerik，共轭梯度法，第 11 页，提取后的文字）：
+
+> **Hauptidee.** Löse iterativ eindimensionale quadratische Minimierungsprobleme: Gegeben: Suchrichtung $d^k$ und Iterierte $x^k$. Gesucht: $\alpha$ mit $\Phi(x^k+\alpha d^k)$ minimal und neue Suchrichtung $d^{k+1}$ mit $\langle d^{k+1},d^k\rangle_A=0$. Setze: $x^{k+1}=x^k+\alpha_kd^k$ mit $\alpha_k=\frac{\langle r^k,d^k\rangle}{\langle d^k,d^k\rangle_A}$ und $d^{k+1}=r^{k+1}+\beta_kd^k$ mit $\beta_k=-\frac{\langle r^{k+1},d^k\rangle_A}{\langle d^k,d^k\rangle_A}$.
+
+整理进笔记后（节选；完整一节见 [references/examples/formula.md](skills/course-consolidate/references/examples/formula.md)，英文）：
+
+> **一句话主线：**把解 $Ax=b$ 变成"找碗形函数 $\Phi$ 的最低点"，再沿一组两两共轭的方向走向最低点，每个方向只走一次，所以最多 $N$ 步。
+>
+> 本节全程用一个例子：$A=\begin{pmatrix}1&-1\\-1&3\end{pmatrix}$，$b=\begin{pmatrix}1\\1\end{pmatrix}$，解 $x^*=(2,1)$。
+>
+> **直觉。** $\Phi(x)=\tfrac12x^\top Ax-x^\top b$ 的梯度是 $Ax-b$，所以 $\Phi$ 的最低点就是 $Ax=b$ 的解。[…] 在又长又窄的椭圆碗里，最速下降会**来回折线**：第二步把第一步已经调好的方向又弄乱了。
+>
+> **推导思路。** 1. 圆碗很简单：先沿 $x_1$ 走到最低，再沿 $x_2$ 走，第二步不会破坏第一步，因为两个方向垂直。2. 先把椭圆碗变圆：在变圆后的坐标里垂直的两个方向，回到原坐标满足 $u^\top Av=0$，这样的方向叫**共轭**。[…]
+>
+> 后面还有**算例、常见错误、最速下降与 cg 的对比表**。
+
+## 为什么不直接……
+
+| 不用本工具，改用 | 会少什么 |
+| --- | --- |
+| 只用 [PFERD](https://github.com/Garmelon/PFERD) | 它只下载文件。没人读、没人归档旧版、没人更新笔记。本工具用 PFERD 下载，剩下的都做了。 |
+| 把 PDF 传给 ChatGPT 或 NotebookLM | 每周、每门课都得手动传。每次得到一份新总结，而不是一份不断长大的笔记；内容不标出处页，往年考题也不会按知识点归类。 |
+| 自己写笔记 | 学得最扎实，但很慢。这里由代理写初稿，你的时间花在理解和它标出来的问题上。 |
+| 同学分享的总结 | 通常是旧学期的，风格是别人的，讲义变了也没人更新。 |
+
+## 怎么运作
+
+1. **ilias-sync**：用 PFERD 从 [KIT ILIAS](https://ilias.studium.kit.edu) 下载新的讲义、练习、Tutorium 和历年考卷，放进笔记库（[Obsidian](https://obsidian.md) vault，或任何放 Markdown 的文件夹）的 `Courses/<课程>/` 下。被替换的旧版文件都会先归档。
 2. **PDF → Markdown**：新 PDF 用 [MinerU](https://github.com/opendatalab/MinerU) 转成 Markdown（公式转成 LaTeX，保留表格，导出图片），代理读的是文字，不是 PDF。
-3. **course-consolidate**：让代理（[Claude Code](https://claude.com/claude-code) 或 [Codex](https://github.com/openai/codex)）只把新内容并进每门课的总笔记 `<课程>_complete.md` 和练习题库、考试题库，每处新增都标明出自哪份资料的哪一页。
+3. **course-consolidate**：让代理只把新内容并进每门课的总笔记 `<课程>_complete.md` 和题库，每处新增都标明出自哪份资料的哪一页。
 
-systemd 定时器每周日自动跑完整个流程。跑完后，`latest.md` 会列出哪些课变了、哪些事需要你处理。
+你电脑上的定时程序（Linux 用 systemd，macOS 用 launchd，Windows 用任务计划程序）每周日启动整个流程。
 
 ## 它绝不会做的事
 
@@ -20,7 +60,6 @@ systemd 定时器每周日自动跑完整个流程。跑完后，`latest.md` 会
 ## 需要什么
 
 - Linux、macOS 或 Windows，装有 Python 3.11 以上和 `git`。`pdftotext`（poppler）可选；没有时用随附的 pypdf。
-- 在 Linux 上测过。macOS 和 Windows 的代码与自动测试都支持，但每周定时功能还没在真机上试过，欢迎反馈。
 - ILIAS 上没有开两步验证的 KIT 账号。
 - Claude Code 或 Codex。
 - MinerU（可选，但推荐）：装在 `~/.local/share/mineru/venv`，或用环境变量 `MINERU_BIN` 指定位置。它要 6–9 GB 内存，有显卡会快很多。没有 MinerU 时改用纯文本转换（没有 LaTeX 公式、表格和图片），装好 MinerU 后这些文件会自动重转。Linux 上 MinerU 在独立、限内存的 systemd 单元里跑。
@@ -114,7 +153,10 @@ cd skills/course-consolidate && PYTHONPATH=scripts python3 -m unittest discover 
 
 ## 局限
 
-- 只支持 KIT ILIAS（PFERD 的 `kit-ilias-web` 爬虫）。
+- 只支持 KIT ILIAS（PFERD 的 `kit-ilias-web` 爬虫），而且 ILIAS 账号不能开两步验证。
+- 需要 Claude Code 或 Codex，套餐要够每周运行；某周几门课都有大量新资料时，整合会用掉不少额度。
+- 只在 Linux 上日常使用过。macOS 和 Windows 通过了自动测试，但每周定时还没在真机上跑过。
+- 每周运行只有在你登录电脑时才能登录 ILIAS（keyring 要处于解锁状态）。
 - `Courses/<课程>/` 下的目录结构（Vorlesung、Uebung、Altklausur）按德语课程资料设计；其他结构可以在课程表里用 `dirs` 逐门课映射。
 - 整合质量取决于代理。请看改动清单，尤其是标了「非官方」或「存疑」的条目。
 

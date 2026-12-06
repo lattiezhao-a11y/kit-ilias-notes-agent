@@ -2,13 +2,53 @@
 
 English | [中文](README.zh.md)
 
-Agent skills that keep your course notes in step with KIT ILIAS, every week, without you doing anything.
+**Every Sunday, new lecture slides turn themselves into your own set of course notes.**
 
-1. **ilias-sync** downloads new lecture slides, exercise sheets, tutorials and old exams from [KIT ILIAS](https://ilias.studium.kit.edu) with [PFERD](https://github.com/Garmelon/PFERD), files them into `Courses/<course>/` in your notes vault (an [Obsidian](https://obsidian.md) vault or any folder of Markdown files), and archives the old version of every file it replaces.
+For KIT students. You keep studying; your agent ([Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex)) fetches what was uploaded to ILIAS this week and works it into notes that explain things, in the style you want.
+
+*Built by a KIT student whose Numerik slides kept handing over formulas with no word on where they came from or when to use them.*
+
+## Why use it
+
+- **Zero effort.** It runs on its own every Sunday. If your laptop was off, the run is caught up at the next boot or login. Afterwards `latest.md` tells you which courses changed and what needs your attention.
+- **Notes you can learn from, not formula dumps.** Every formula and method follows the same chain: the problem it solves → an intuition or picture → the idea of the derivation → the formula with every symbol explained → when to use it → a worked example with numbers → common mistakes. Related methods get a comparison table. Each note is checked twice: a script counts what can be counted (no formula without an introducing sentence, a source page for every addition), and a second agent reads it as a beginner and flags every sentence it cannot follow.
+- **Your style.** Layout, numbering, icons, what gets folded, amount of detail and tone come from one Markdown style file. Two presets ship with it (detailed and compact), or the agent writes one for you from a short interview or a note you already like.
+- **Exercises and old exams sorted by topic.** Tasks from exercise sheets, tutorials and old exams go into question banks grouped by topic, and each section of your notes links to the tasks that practise it.
+
+## Before and after
+
+What the lecture slide gives you (Numerik, conjugate gradients, slide 11, as extracted):
+
+> **Hauptidee.** Löse iterativ eindimensionale quadratische Minimierungsprobleme: Gegeben: Suchrichtung $d^k$ und Iterierte $x^k$. Gesucht: $\alpha$ mit $\Phi(x^k+\alpha d^k)$ minimal und neue Suchrichtung $d^{k+1}$ mit $\langle d^{k+1},d^k\rangle_A=0$. Setze: $x^{k+1}=x^k+\alpha_kd^k$ mit $\alpha_k=\frac{\langle r^k,d^k\rangle}{\langle d^k,d^k\rangle_A}$ und $d^{k+1}=r^{k+1}+\beta_kd^k$ mit $\beta_k=-\frac{\langle r^{k+1},d^k\rangle_A}{\langle d^k,d^k\rangle_A}$.
+
+What ends up in your notes (excerpt; full section in [references/examples/formula.md](skills/course-consolidate/references/examples/formula.md)):
+
+> **Main line in one sentence:** turn $Ax=b$ into "find the lowest point of the bowl-shaped function $\Phi$", then walk to the lowest point along mutually conjugate directions, each direction only once, so at most $N$ steps are needed.
+>
+> This section uses one example throughout: $A=\begin{pmatrix}1&-1\\-1&3\end{pmatrix}$, $b=\begin{pmatrix}1\\1\end{pmatrix}$, solution $x^*=(2,1)$.
+>
+> **Intuition.** The gradient of $\Phi(x)=\tfrac12x^\top Ax-x^\top b$ is $Ax-b$, so the lowest point of $\Phi$ and the solution of $Ax=b$ are the same point. […] In a long, narrow elliptical bowl, steepest descent **zigzags**: the second step spoils what the first step had already optimised.
+>
+> **Derivation idea.** 1. A round bowl is easy: walk along $x_1$, then along $x_2$, and the second walk does not spoil the first, because the directions are perpendicular. 2. Make the elliptical bowl round first: directions that are perpendicular in the round coordinates satisfy $u^\top Av=0$ in the original ones. Such directions are called **conjugate**. […]
+>
+> **Worked example, common mistakes, steepest descent vs. cg table** follow.
+
+## Why not just …
+
+| Instead of this tool | What you'd be missing |
+| --- | --- |
+| [PFERD](https://github.com/Garmelon/PFERD) alone | It downloads files, and that's all. Nobody reads them, files replaced versions or updates your notes. This tool uses PFERD for the download and does the rest. |
+| Uploading PDFs to ChatGPT or NotebookLM | You do it by hand, every week, for every course. You get a new summary each time instead of one note that grows; nothing links back to the page it came from, and old exams aren't sorted by topic. |
+| Writing the notes yourself | Best for learning, and slow. Here the agent writes the first version and you spend the time on understanding and the questions it marks for you. |
+| Shared summaries from other students | Usually for an older semester, in someone else's style, and never updated when the slides change. |
+
+## How it works
+
+1. **ilias-sync** downloads new lecture slides, exercise sheets, tutorials and old exams from [KIT ILIAS](https://ilias.studium.kit.edu) with PFERD, files them into `Courses/<course>/` in your notes vault (an [Obsidian](https://obsidian.md) vault or any folder of Markdown files), and archives the old version of every file it replaces.
 2. **PDF → Markdown**: new PDFs are converted with [MinerU](https://github.com/opendatalab/MinerU) (formulas as LaTeX, tables kept, images exported), so the agent reads text instead of PDFs.
-3. **course-consolidate** lets an agent ([Claude Code](https://claude.com/claude-code) or [Codex](https://github.com/openai/codex)) merge only what is new into one note per course (`<course>_complete.md`) and into question banks for exercises and old exams, with a link to the source page for every addition.
+3. **course-consolidate** lets the agent merge only what is new into one note per course (`<course>_complete.md`) and into the question banks, with a link to the source page for every addition.
 
-A systemd timer runs the whole thing every Sunday. Afterwards `latest.md` lists which courses changed and what needs your attention.
+A scheduler on your computer (systemd on Linux, launchd on macOS, Task Scheduler on Windows) starts all of this every Sunday.
 
 ## What it never does
 
@@ -20,7 +60,6 @@ A systemd timer runs the whole thing every Sunday. Afterwards `latest.md` lists 
 ## Requirements
 
 - Linux, macOS or Windows, with Python 3.11+ and `git`. Optional: `pdftotext` (poppler); without it the bundled pypdf is used.
-- Tested on Linux. macOS and Windows are supported by the code and the automated tests, but the weekly scheduler there has not been tried on a real machine yet; reports are welcome.
 - A KIT account without two-factor authentication on ILIAS.
 - Claude Code or Codex.
 - MinerU for PDF → Markdown (optional but recommended): install it into `~/.local/share/mineru/venv` or point `MINERU_BIN` at it. It needs 6–9 GB of RAM; a GPU makes it much faster. Without MinerU a plain-text conversion is used (no LaTeX formulas, tables or images); those files are converted again automatically once MinerU is installed. On Linux MinerU runs in its own memory-limited systemd unit.
@@ -109,7 +148,10 @@ The tests use a fake PFERD and temporary folders; they don't touch ILIAS or your
 
 ## Limitations
 
-- KIT ILIAS only (PFERD's `kit-ilias-web` crawler).
+- KIT ILIAS only (PFERD's `kit-ilias-web` crawler), and only for accounts without two-factor authentication on ILIAS.
+- You need Claude Code or Codex with a plan that covers the weekly run; integrating a busy week for several courses uses a fair amount of the agent's quota.
+- Used daily on Linux only. macOS and Windows pass the automated tests, but the weekly scheduler there has not run on a real machine yet.
+- The weekly run logs in to ILIAS only while you are logged in to your computer (the keyring has to be unlocked).
 - The layout under `Courses/<course>/` (Vorlesung, Uebung, Altklausur) follows German course material; other layouts can be mapped per course with `dirs`.
 - The integration quality depends on the agent. Review the change lists, especially entries marked as unofficial or doubtful.
 
