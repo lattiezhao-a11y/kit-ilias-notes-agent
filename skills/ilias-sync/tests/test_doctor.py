@@ -12,6 +12,9 @@ from isync import doctor, paths
 from tests.test_config import COURSE, Base
 from tests.test_runner import FAKE
 
+if os.name == "nt":  # the fake PFERD and keyring helpers are executable shell/Python scripts with a shebang
+    raise unittest.SkipTest("needs POSIX executables as test doubles")
+
 class Doctor(Base):
     def setUp(self):
         super().setUp()
@@ -110,10 +113,10 @@ class Doctor(Base):
         self.assertIn(".cookies", out)
 
     def test_pdftotext_missing_is_warning_only(self):
-        with mock.patch.object(doctor.shutil, "which", return_value=None):
+        with mock.patch.object(doctor.portable, "pdf_backend", return_value=None):
             code, out = self.run_doctor()
         self.assertEqual(code, 0)
-        self.assertIn("⚠️ pdftotext", out)
+        self.assertIn("⚠️ PDF 文字提取", out)
 
     def test_bad_table_reports_and_stops(self):
         self.table(COURSE.replace('mode = "dry-run"\n', ""))

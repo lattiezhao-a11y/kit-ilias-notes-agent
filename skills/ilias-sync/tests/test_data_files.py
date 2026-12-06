@@ -78,3 +78,13 @@ class PferdTemplateTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PortableCopies(unittest.TestCase):
+    def test_both_copies_identical(self):
+        here = Path(__file__).resolve().parents[1]
+        a = here / "scripts" / "isync" / "portable.py"
+        b = here.parent / "course-consolidate" / "scripts" / "portable.py"
+        if not b.exists():
+            self.skipTest("course-consolidate not installed next to ilias-sync")
+        self.assertEqual(a.read_bytes(), b.read_bytes(), "keep both portable.py copies identical")

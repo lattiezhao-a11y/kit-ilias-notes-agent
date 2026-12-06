@@ -69,14 +69,14 @@ Two stages:
 
 | Stage | What | Trigger |
 | --- | --- | --- |
-| 1 sync | `sync`: import new files, sort `_neu`, start PDF → Markdown in its own systemd unit | systemd user timer `ilias-weekly-sync.timer`, Sundays 03:00 (catches up after boot if missed) |
-| 2 integrate | follow `automation/weekly_integrate_prompt.md`: incremental integration, commit and push, write `<changes_dir>/latest.md` | `ilias-weekly-integrate.service`, started when stage 1 ends; runs `automation/run_agent.sh` (`claude -p` or `codex exec`). Or any scheduler you prefer, with the same prompt |
+| 1 sync | `sync`: import new files, sort `_neu`, start PDF → Markdown in the background (on Linux in its own memory-limited systemd unit) | Sundays 03:00, a missed Sunday is caught up after boot or login: Linux systemd timer `ilias-weekly-sync.timer`; macOS launchd / Windows Task Scheduler run `automation/weekly_run.py`, which skips if this week already succeeded |
+| 2 integrate | follow `automation/weekly_integrate_prompt.md`: incremental integration, commit and push, write `<changes_dir>/latest.md` | right after stage 1: `automation/run_agent.py` (`claude -p` or `codex exec`); on Linux via `ilias-weekly-integrate.service`. Or any scheduler you prefer, with the same prompt |
 
-- Install: `automation/install.sh <vault>` (stage 1 only) or `automation/install.sh <vault> claude|codex` (both stages).
+- Install: `python3 automation/install.py <vault>` (stage 1 only) or `python3 automation/install.py <vault> claude|codex` (both stages); it picks systemd, launchd or Task Scheduler for the current system.
 - Stage 2 starts with `python3 scripts/weekly.py ready`: it collects this week's apply reports, waits until `_md` is complete (up to 6 h; restarts a stopped conversion once). Exit 0: all ready; 3: integrate only the `READY` courses; 2: this week's sync did not run. `CONFIRM <course> key=<key>` lines name the courses held back by the bulk update guard; only those need the user to confirm a new edition (a detected new edition without the guard just means the new term's files are arriving week by week).
 - Unattended means no questions: everything that needs the user (term switch, leftover `_neu`, removed or renamed headings, doubtful entries, huge reference PDFs that were not converted) goes into the "Needs your attention" section of `latest.md`. A course whose heading check reports removed or renamed headings is not committed; its files are restored and the drafts kept in `<changes_dir>/pending/`.
 - `scripts/weekly_summary.py [--since YYYY-MM-DD]` writes `latest.md` from git history: changed courses, changed note and question-bank files, links to the change lists and the latest sync report.
-- A failed weekly sync is usually a locked keyring (the user must be logged in to the desktop when the timer fires) or an ILIAS change; see the report and `journalctl --user -u ilias-weekly-sync`.
+- A failed weekly sync is usually a locked keyring (the user must be logged in when the timer fires) or an ILIAS change; see the report and the log (`journalctl --user -u ilias-weekly-sync` on Linux, `~/.local/state/ilias-sync/weekly.log` on macOS and Windows).
 
 ## Report format
 
@@ -86,4 +86,4 @@ One paragraph plus a small table: per course new / updated / into `_neu` / error
 
 - Configuration (settings, course table, layouts, local config): `docs/configuration.md` in the source repository.
 - Code, templates and tests are identical in `.claude/skills/ilias-sync/` and `.agents/skills/ilias-sync/`; the course table `courses/` and `settings.toml` live only in `.claude/skills/ilias-sync/`.
-- Code changes belong in the source repository; install them with `install.sh <vault>` (or `install.sh <vault> --code-only` to keep a translated SKILL.md, prompt and settings). After editing a translated SKILL.md, run `tools/check_skill_parity.py <English SKILL.md> <translated SKILL.md>`: commands, script names and options must match.
+- Code changes belong in the source repository; install them with `python3 install.py <vault>` (or `python3 install.py <vault> --code-only` to keep a translated SKILL.md, prompt, references and settings). After editing a translated SKILL.md, run `tools/check_skill_parity.py <English SKILL.md> <translated SKILL.md>`: commands, script names and options must match.

@@ -15,6 +15,9 @@ from tests.test_cli import entry
 from tests.test_config import CFG_ROOT
 from tests.test_runner import FAKE
 
+if os.name == "nt":  # the fake PFERD and keyring helpers are executable shell/Python scripts with a shebang
+    raise unittest.SkipTest("needs POSIX executables as test doubles")
+
 BASE = "WS2026/algo/main"
 KNOWN = [f"{BASE}/Folien/04_hashing.pdf", f"{BASE}/Folien/14_strings.pdf", f"{BASE}/Übungsblätter/blatt_13.pdf",
          f"{BASE}/Probeklausur/probe.pdf", f"{BASE}/Code/template.zip", f"{BASE}/Folien/01_intro.pdf"]

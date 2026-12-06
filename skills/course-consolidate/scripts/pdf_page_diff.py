@@ -4,7 +4,7 @@
 Usage:
     python3 pdf_page_diff.py <old.pdf> <new.pdf> [--json]
 
-Text is extracted page by page with the system pdftotext. Before comparing, header/footer lines that repeat on
+Text is extracted page by page with pdftotext, or pypdf when pdftotext is not installed. Before comparing, header/footer lines that repeat on
 (almost) every page (page numbers, dates, lecturer/course lines) are removed and all digits are treated as the same
 symbol, so "only the date or the total page count changed" does not count as a change. If no text can be extracted,
 the output says the files cannot be compared.
@@ -13,24 +13,21 @@ import argparse
 import difflib
 import json
 import re
-import shutil
-import subprocess
 import sys
 from collections import Counter
+from pathlib import Path
 
+import portable
 from i18n import L
 
 DIGITS = re.compile(r"\d+")
 
 
 def pages(path: str) -> list[list[str]] | None:
-    exe = shutil.which("pdftotext")
-    if exe is None:
+    raw = portable.pdf_pages(Path(path), layout=True)
+    if raw is None:
         return None
-    r = subprocess.run([exe, "-q", "-layout", path, "-"], capture_output=True, text=True, errors="replace", timeout=120)
-    if r.returncode != 0:
-        return None
-    out = [[" ".join(x.split()) for x in pg.splitlines() if x.strip()] for pg in r.stdout.split("\f")]
+    out = [[" ".join(x.split()) for x in pg.splitlines() if x.strip()] for pg in raw]
     while out and not out[-1]:
         out.pop()
     return out

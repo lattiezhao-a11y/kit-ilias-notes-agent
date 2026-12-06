@@ -79,7 +79,7 @@ class CourseEdition(unittest.TestCase):
         self.assertEqual(ed.Cache(self.tmp).data, {})
 
     def test_pdftotext_missing(self):
-        with mock.patch.object(ed.shutil, "which", return_value=None):
+        with mock.patch.object(ed.portable, "pdf_pages", return_value=None):
             self.assertEqual(ed.edition_of_pdf(self.tmp / "x.pdf"), "unknown")
 
     def test_enabled_validated(self):

@@ -1,5 +1,5 @@
 # Stage 1: fetch ILIAS, import new files, start PDF->Markdown in its own unit.
-# Rendered by install.sh (@VAULT@, @PYTHON@ are replaced).
+# Rendered by automation/install.py (placeholders are replaced).
 [Unit]
 Description=ILIAS weekly sync (stage 1)
 After=network-online.target

@@ -1,12 +1,11 @@
 """Semester edition detection: semester marks in lecture first pages/footers and in course titles, used to tell whether a course moved to a new edition."""
 import json
 import re
-import shutil
-import subprocess
 from collections import Counter
 from pathlib import Path
 
 from .i18n import L
+from . import portable
 from .config import ConfigError
 from .pferd_cfg import write_private
 
@@ -48,15 +47,10 @@ def enabled(settings: dict) -> bool:
 
 
 def edition_of_pdf(path: Path) -> str:
-    exe = shutil.which("pdftotext")
-    if exe is None:
+    pages = portable.pdf_pages(path, 1, 2, timeout=10)
+    if pages is None:
         return "unknown"
-    try:
-        r = subprocess.run([exe, "-q", "-f", "1", "-l", "2", str(path), "-"], stdin=subprocess.DEVNULL,
-                           capture_output=True, text=True, errors="replace", timeout=10)
-    except subprocess.TimeoutExpired:
-        return "unknown"
-    return (dom(Counter(tokens(r.stdout))) or "unknown") if r.returncode == 0 else "unknown"
+    return dom(Counter(tokens("\n".join(pages)))) or "unknown"
 
 
 class Cache:

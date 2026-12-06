@@ -33,7 +33,7 @@ class Included(unittest.TestCase):
 
     def test_no_pdftotext_keeps_everything(self):
         es = [E("blatt_01.pdf"), E("blatt_01_loesung.pdf")]
-        with mock.patch.object(included.shutil, "which", return_value=None):
+        with mock.patch.object(included.portable, "pdf_pages", return_value=None):
             included.drop_contained_tasks(es, Path("/m"))
         self.assertEqual(es[0].status, "new")
 

@@ -18,12 +18,15 @@ each image block to `_md/<stem>_img/pNNN_bK.png` and rewrites the link, so the m
 separate screenshots are needed.
 `--images-only`: do not re-parse, only export the images for existing md files (for md produced by older versions).
 
-MinerU location: environment variable MINERU_BIN, default ~/.local/share/mineru/venv/bin/mineru.
+MinerU location: environment variable MINERU_BIN, default ~/.local/share/mineru/venv/bin/mineru
+(Windows: ~/.local/share/mineru/venv/Scripts/mineru.exe).
+Without MinerU, a plain-text fallback (pdftotext or pypdf) writes the same `_md/<stem>.md` with page markers but
+without LaTeX formulas, tables or images; such files start with `<!-- converter: text-fallback -->` and are
+re-converted automatically (as STALE) once MinerU is installed.
 If the local server is not running it is started automatically (from the home directory, so the current directory cannot shadow modules).
 """
 import argparse
 import contextlib
-import fcntl
 import os
 import re
 import shutil
@@ -36,9 +39,13 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import extract_pdf as ep  # noqa: E402
+import portable  # noqa: E402
 from i18n import L  # noqa: E402
 
-DEFAULT_BIN = "~/.local/share/mineru/venv/bin/mineru"
+DEFAULT_BIN = ("~/.local/share/mineru/venv/Scripts/mineru.exe" if os.name == "nt"
+               else "~/.local/share/mineru/venv/bin/mineru")
+FALLBACK_MARK = "<!-- converter: text-fallback -->"
+USE_FALLBACK = False   # set in main() when MinerU is not installed
 POLL_SECONDS = 5
 WAITING = ("still in progress", "not ready", "not running")
 
@@ -52,6 +59,32 @@ def mineru_bin() -> str:
     if not path.exists():
         raise MinerUError(L(f"找不到 MinerU：{path}（可用环境变量 MINERU_BIN 指定）", f"MinerU not found: {path} (set the environment variable MINERU_BIN)"))
     return str(path)
+
+
+def mineru_available() -> bool:
+    try:
+        mineru_bin()
+        return True
+    except MinerUError:
+        return False
+
+
+def convert_text(path: Path) -> str:
+    """Plain-text fallback without MinerU: page markers like MinerU's, no formulas, tables or images."""
+    pages = portable.pdf_pages(path)
+    if pages is None:
+        raise MinerUError(L("没有 MinerU，纯文本提取也失败（缺 pdftotext/pypdf，或是扫描件、加密、损坏）",
+                            "No MinerU, and plain-text extraction failed too (no pdftotext/pypdf, or scanned, encrypted or broken)"))
+    n = len(pages)
+    return FALLBACK_MARK + "\n" + "".join(f"\n<!-- page {i} of {n} -->\n\n{t.strip()}\n" for i, t in enumerate(pages, 1))
+
+
+def is_fallback(md: Path) -> bool:
+    try:
+        with open(md, encoding="utf-8", errors="ignore") as fh:
+            return fh.read(len(FALLBACK_MARK)) == FALLBACK_MARK
+    except OSError:
+        return False
 
 
 def _run(args: list[str], timeout: float) -> tuple[int, str]:
@@ -141,12 +174,7 @@ MAX_PAGES = int(os.environ.get("PDF_TO_MD_MAX_PAGES", "400"))
 
 
 def page_count(pdf: Path) -> int | None:
-    try:
-        out = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, timeout=60).stdout
-    except (OSError, subprocess.SubprocessError):
-        return None
-    m = re.search(r"^Pages:\s+(\d+)", out, re.M)
-    return int(m.group(1)) if m else None
+    return portable.pdf_page_count(pdf)
 
 
 CHUNK_PAGES = 100
@@ -210,10 +238,11 @@ def _process(rel: str, src: Path, dst: Path, force: bool, dry: bool, timeout: fl
     pages = pages or page_count
     try:
         tag = ("FORCE" if force else "NEW" if not dst.exists()
-               else "STALE" if dst.stat().st_mtime < src.stat().st_mtime else "SKIP")
+               else "STALE" if dst.stat().st_mtime < src.stat().st_mtime
+               or (not USE_FALLBACK and mineru_available() and is_fallback(dst)) else "SKIP")
         n = pages(src) if tag in ("NEW", "STALE", "FORCE") else None
-        chunked = bool(n and n > MAX_PAGES)
-        if chunked and tag != "FORCE" and not is_exam_material(rel):
+        chunked = bool(n and n > MAX_PAGES) and not USE_FALLBACK
+        if n and n > MAX_PAGES and tag != "FORCE" and not is_exam_material(rel):
             print(L(f"BIG {rel}（{n} 页，超过 {MAX_PAGES} 页且不像讲义/练习/考卷，当作参考资料不转；需要时 --force 单独转）",
                     f"BIG {rel} ({n} pages, over {MAX_PAGES} and not like lecture/exercise/exam material; treated as reference and not converted; use --force to convert it on its own)"))
             return "BIG"
@@ -227,10 +256,13 @@ def _process(rel: str, src: Path, dst: Path, force: bool, dry: bool, timeout: fl
                     print(L(f"SKIP {rel}（刚被另一个进程转好）", f"SKIP {rel} (just converted by another process)"))
                     return "SKIP"
                 started = time.monotonic()
-                raw = convert_chunked(src, n, dst, timeout) if chunked else convert(src, timeout)
+                if USE_FALLBACK:
+                    raw = convert_text(src)
+                else:
+                    raw = convert_chunked(src, n, dst, timeout) if chunked else convert(src, timeout)
                 if tag in ("STALE", "FORCE"):
                     archive_old(dst, folder)
-                text, imgs, bad = export_images(raw, dst, overwrite=True)
+                text, imgs, bad = (raw, 0, 0) if USE_FALLBACK else export_images(raw, dst, overwrite=True)
                 ep.write_atomic(dst, text)
                 if chunked:
                     shutil.rmtree(dst.parent / f".{dst.stem}.parts", ignore_errors=True)
@@ -293,6 +325,7 @@ def run_folder(folder: Path, force: bool, dry: bool, timeout: float) -> int:
 
 
 LOCK_PATH = "~/.local/share/mineru/pdf_to_md.lock"
+RUNNING_DIR = "~/.local/share/mineru/running"
 
 
 @contextlib.contextmanager
@@ -300,12 +333,40 @@ def conversion_lock():
     """Let only one process convert a file at a time; several processes (background conversion, top-up during consolidation) alternate per file."""
     path = Path(os.environ.get("PDF_TO_MD_LOCK") or LOCK_PATH).expanduser()
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w") as fh:
-        fcntl.flock(fh, fcntl.LOCK_EX)
+    with open(path, "a+") as fh:
+        portable.lock(fh)
         try:
             yield
         finally:
-            fcntl.flock(fh, fcntl.LOCK_UN)
+            portable.unlock(fh)
+
+
+def running_dir() -> Path:
+    return Path(os.environ.get("PDF_TO_MD_RUNNING") or RUNNING_DIR).expanduser()
+
+
+@contextlib.contextmanager
+def running_marker():
+    """Hold a lock on running/<pid>.lock for the whole conversion run, so others can see that a conversion is running
+    (weekly.py ready) on any operating system. Stale files of finished runs are removed."""
+    d = running_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    for f in d.glob("*.lock"):
+        if not portable.is_locked(f):
+            f.unlink(missing_ok=True)
+    path = d / f"{os.getpid()}.lock"
+    with open(path, "a+") as fh:
+        portable.lock(fh)
+        try:
+            yield
+        finally:
+            portable.unlock(fh)
+    path.unlink(missing_ok=True)
+
+
+def conversion_running() -> bool:
+    d = running_dir()
+    return d.is_dir() and any(portable.is_locked(f) for f in d.glob("*.lock"))
 
 
 def main(argv=None) -> int:
@@ -324,7 +385,7 @@ def main(argv=None) -> int:
     try:
         if len(targets) == 1 and targets[0].is_file():
             sys.stdout.reconfigure(encoding="utf-8")
-            print(convert(targets[0], args.timeout))
+            print(convert(targets[0], args.timeout) if mineru_available() else convert_text(targets[0]))
             return 0
         missing = [t for t in targets if not t.is_dir()]
         if missing:
@@ -336,12 +397,18 @@ def main(argv=None) -> int:
             return max(images_only(t, args.dry_run) for t in targets)
         if args.dry_run:
             return max(run_folder(t, args.force, True, args.timeout) for t in targets)
-        mineru_bin()
+        global USE_FALLBACK
+        if not mineru_available():
+            USE_FALLBACK = True
+            print(L("WARN 没有找到 MinerU：改用纯文本提取（没有 LaTeX 公式、表格和图片）。装好 MinerU 后再运行一次，这些文件会自动重转。",
+                    "WARN MinerU not found: using plain-text extraction (no LaTeX formulas, tables or images). "
+                    "Run again after installing MinerU and these files are re-converted automatically."), flush=True)
         codes = []
-        for t in targets:
-            if len(targets) > 1:
-                print(f"===== {t} =====", flush=True)
-            codes.append(run_folder(t, args.force, False, args.timeout))
+        with running_marker():
+            for t in targets:
+                if len(targets) > 1:
+                    print(f"===== {t} =====", flush=True)
+                codes.append(run_folder(t, args.force, False, args.timeout))
         return max(codes)
     except MinerUError as e:
         print(e, file=sys.stderr)

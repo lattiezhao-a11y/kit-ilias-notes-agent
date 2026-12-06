@@ -14,6 +14,9 @@ from isync import runner
 from isync.config import Config, ConfigError
 from tests.test_config import CFG_ROOT
 
+if os.name == "nt":  # the fake PFERD and keyring helpers are executable shell/Python scripts with a shebang
+    raise unittest.SkipTest("needs POSIX executables as test doubles")
+
 FAKE = Path(__file__).resolve().parent / "fake_pferd"
 
 

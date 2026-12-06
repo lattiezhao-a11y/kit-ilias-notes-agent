@@ -1,9 +1,8 @@
 """Do not import an exercise PDF separately when its Lösung already contains it: decided by the share of pdftotext lines that match."""
-import shutil
-import subprocess
 from pathlib import Path
 
 from .i18n import L
+from . import portable
 from .names import name_key
 from .plan import Entry
 
@@ -12,15 +11,11 @@ THRESHOLD = 0.85
 
 
 def _lines(path: Path) -> list[str] | None:
-    exe = shutil.which("pdftotext")
-    if exe is None:
+    pages = portable.pdf_pages(path, timeout=60)
+    if pages is None:
         return None
-    try:
-        r = subprocess.run([exe, "-q", str(path), "-"], capture_output=True, text=True, errors="replace", timeout=60)
-    except subprocess.TimeoutExpired:
-        return None
-    lines = [" ".join(x.split()) for x in r.stdout.splitlines()]
-    return [x for x in lines if x] if r.returncode == 0 else None
+    lines = [" ".join(x.split()) for x in "\n".join(pages).splitlines()]
+    return [x for x in lines if x]
 
 
 def solution_partner(e: Entry, entries: list[Entry]) -> Entry | None:

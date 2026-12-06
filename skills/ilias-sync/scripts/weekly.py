@@ -7,7 +7,7 @@ Usage (run in the vault root, standard library only):
 What it does:
 1. Collect the `*_apply.json` files in report_dir from the last --max-age-days days and merge them per course (the newest report wins for each course). If there is none, phase one (sync) did not run this week: exit 2.
 2. For every `apply` course in the reports, count PDFs not yet converted with pdf_to_md.py --dry-run.
-3. If some are not converted: wait while the conversion service (systemd units `ilias-pdf2md-*`) is running; if it is not running, start it once; wait at most --wait-hours.
+3. If some are not converted: wait while a conversion is running (pdf_to_md.py's lock in ~/.local/share/mineru/running/); if it is not running, start it once; wait at most --wait-hours.
 4. Print one line per course: `READY|PENDING <course folder> new=... changed=... md_pending=...` (new/changed are the files waiting for consolidation in the manifest right now); one `CONFIRM <course folder> key=<key>` line per course held back by the bulk update guard (only these need the user to confirm a new edition); then the report paths used (one `REPORT ...` line each).
 
 Exit codes: 0 all converted; 3 still unconverted PDFs at timeout (consolidate only READY courses, the rest next week); 2 no report this week or a config problem.
@@ -16,6 +16,8 @@ import argparse
 import datetime
 import glob
 import json
+import os
+import shutil
 import subprocess
 import sys
 import time
@@ -24,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from isync import config, manifest_bridge, md_convert  # noqa: E402
+from isync import config, manifest_bridge, md_convert, portable  # noqa: E402
 from isync.i18n import L  # noqa: E402
 
 SKILL = Path(__file__).resolve().parents[1]
@@ -81,6 +83,13 @@ def current_status(vault: Path) -> dict[str, tuple[int, int]]:
 
 
 def converter_running(run=subprocess.run) -> bool:
+    """A pdf_to_md run holds a lock in ~/.local/share/mineru/running/ for its whole duration (any operating system);
+    on Linux, systemd units ilias-pdf2md-* started by older versions count too."""
+    d = Path(os.environ.get("PDF_TO_MD_RUNNING") or "~/.local/share/mineru/running").expanduser()
+    if d.is_dir() and any(portable.is_locked(f) for f in d.glob("*.lock")):
+        return True
+    if not shutil.which("systemctl"):
+        return False
     try:
         r = run(["systemctl", "--user", "list-units", "ilias-pdf2md-*", "--state=active", "--no-legend", "--plain"],
                 capture_output=True, text=True, timeout=30)

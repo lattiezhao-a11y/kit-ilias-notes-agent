@@ -5,11 +5,10 @@ first pages via pdftotext). It is deliberately simple and only used once, when a
 written to the course table so every later consolidation uses the same language, and the user can change it.
 """
 import re
-import shutil
-import subprocess
 from pathlib import Path
 
 from . import config, layout
+from . import portable
 from .config import ConfigError
 from .i18n import L
 from .runner import OUTPUT_DIRS
@@ -37,12 +36,8 @@ def _text(pdf: Path) -> str:
     md = pdf.parent / "_md" / (pdf.stem + ".md")
     if md.is_file():
         return md.read_text(encoding="utf-8", errors="ignore")[:200_000]
-    exe = shutil.which("pdftotext")
-    if not exe:
-        return ""
-    r = subprocess.run([exe, "-l", str(MAX_PAGES), "-enc", "UTF-8", str(pdf), "-"],
-                       capture_output=True, text=True, errors="ignore", timeout=120)
-    return r.stdout if r.returncode == 0 else ""
+    pages = portable.pdf_pages(pdf, 1, MAX_PAGES)
+    return "\n".join(pages) if pages else ""
 
 
 def lecture_pdfs(cfg: config.Config, c: config.Course) -> list[Path]:

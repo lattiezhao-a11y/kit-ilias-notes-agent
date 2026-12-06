@@ -212,14 +212,16 @@ class Polling(unittest.TestCase):
 
 
 class Binary(unittest.TestCase):
-    def test_missing_binary_exit_2(self):
-        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, {"MINERU_BIN": f"{t}/nope"}):
-            (Path(t) / "a.pdf").write_bytes(b"%PDF")
-            err = io.StringIO()
-            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(pm.main([t]), 2)
-            self.assertIn("MINERU_BIN", err.getvalue())
-            self.assertFalse((Path(t) / "_md").exists())
+    def test_missing_binary_falls_back_to_text(self):
+        self.addCleanup(setattr, pm, "USE_FALLBACK", False)
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, {"MINERU_BIN": f"{t}/nope", "PDF_TO_MD_LOCK": f"{t}/lock", "PDF_TO_MD_RUNNING": f"{t}/run"}):
+            (Path(t) / "a.pdf").write_bytes(b"%PDF")   # broken: the text fallback cannot read it either
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+                self.assertEqual(pm.main([t]), 1)
+            self.assertIn("MinerU", out.getvalue())
+            self.assertIn("FAIL a.pdf", err.getvalue())
+            self.assertFalse((Path(t) / "_md" / "a.md").exists())
 
 
 class Images(unittest.TestCase):

@@ -14,6 +14,9 @@ from tests.test_cli import entry
 from tests.test_config import COURSE, Base
 from tests.test_runner import FAKE
 
+if os.name == "nt":  # the fake PFERD and keyring helpers are executable shell/Python scripts with a shebang
+    raise unittest.SkipTest("needs POSIX executables as test doubles")
+
 FOUND = {"found": [".", "Algorithmen I", "Algorithmen I/x.pdf", "Algo", "Algo_1", "Description.html"],
          "known": [], "encountered_warnings": [], "encountered_errors": []}
 

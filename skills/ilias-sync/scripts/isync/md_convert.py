@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import portable
 from .i18n import L
 
 SCRIPT = Path(__file__).resolve().parents[3] / "course-consolidate" / "scripts" / "pdf_to_md.py"
@@ -68,7 +69,7 @@ def start(roots: list[Path], log: Path, script: Path = SCRIPT, run=subprocess.ru
             popen(wrapped, stdout=fh, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=Path.home())
         else:
             popen(cmd, stdout=fh, stderr=subprocess.STDOUT,
-                  stdin=subprocess.DEVNULL, cwd=Path.home(), start_new_session=True)
+                  stdin=subprocess.DEVNULL, cwd=Path.home(), **portable.detached())
     where = L("独立后台服务", "a separate background service") if wrapped else L("后台", "the background")
     return L(f"PDF→Markdown：{where}转换 {n} 份 PDF 已开始（不用等），日志 {log}",
              f"PDF→Markdown: converting {n} PDF(s) in {where} has started (no need to wait), log {log}")

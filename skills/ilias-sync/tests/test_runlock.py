@@ -10,6 +10,9 @@ from pathlib import Path
 
 from isync import runlock
 
+if os.name == "nt":  # the fake PFERD and keyring helpers are executable shell/Python scripts with a shebang
+    raise unittest.SkipTest("needs POSIX executables as test doubles")
+
 HOLD = ("import fcntl,os,sys,time\nfd=os.open(sys.argv[1],os.O_RDWR|os.O_CREAT,0o600)\n"
         "fcntl.flock(fd,fcntl.LOCK_EX)\nprint('held',flush=True)\ntime.sleep(30)")
 

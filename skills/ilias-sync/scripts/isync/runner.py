@@ -1,12 +1,15 @@
 """Run PFERD non-interactively: keyring pre-check, no terminal, output watching, overall time limit, tightened permissions."""
 import os
+import queue
 import selectors
 import signal
 import subprocess
+import threading
 import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from . import portable
 from .i18n import L
 from .config import Config, ConfigError, setting_num
 from .runlock import keyring_check, venv_python
@@ -64,6 +67,15 @@ def _signal_group(pgid: int, sig: int) -> bool:
 
 
 def kill_group(proc: subprocess.Popen, grace: float) -> None:
+    if portable.WINDOWS:  # no process groups with signals: taskkill stops PFERD and its children
+        if proc.poll() is None:
+            portable.kill_group(proc, hard=False)
+            try:
+                proc.wait(grace)
+            except subprocess.TimeoutExpired:
+                portable.kill_group(proc, hard=True)
+        proc.wait()
+        return
     _signal_group(proc.pid, signal.SIGTERM)
     end = time.monotonic() + grace
     while time.monotonic() < end and _signal_group(proc.pid, 0):
@@ -81,18 +93,55 @@ def _match(buf: bytes, patterns: list[str]) -> str | None:
     return None
 
 
+class _Reader:
+    """Read the child's output with a timeout: select() on POSIX; a reader thread on Windows, where select() does not work on pipes."""
+
+    def __init__(self, stream):
+        self.stream = stream
+        if portable.WINDOWS:
+            self.q = queue.Queue()
+            threading.Thread(target=self._pump, daemon=True).start()
+        else:
+            self.sel = selectors.DefaultSelector()
+            self.sel.register(stream, selectors.EVENT_READ)
+
+    def _pump(self):
+        while True:
+            try:
+                chunk = os.read(self.stream.fileno(), 4096)
+            except OSError:
+                chunk = b""
+            self.q.put(chunk)
+            if not chunk:
+                return
+
+    def read(self, timeout: float) -> bytes | None:
+        """Next chunk, b"" at end of output, None if nothing arrived within timeout."""
+        if portable.WINDOWS:
+            try:
+                return self.q.get(timeout=timeout)
+            except queue.Empty:
+                return None
+        if not self.sel.select(timeout):
+            return None
+        return os.read(self.stream.fileno(), 4096)
+
+    def close(self):
+        if not portable.WINDOWS:
+            self.sel.close()
+
+
 def _watch(proc: subprocess.Popen, log, deadline: float, patterns: list[str]) -> str | None:
-    sel = selectors.DefaultSelector()
-    sel.register(proc.stdout, selectors.EVENT_READ)
+    reader = _Reader(proc.stdout)
     tail = b""
     try:
         while True:
             left = deadline - time.monotonic()
             if left <= 0:
                 return "timeout"
-            if not sel.select(min(left, 0.5)):
+            chunk = reader.read(min(left, 0.5))
+            if chunk is None:
                 continue
-            chunk = os.read(proc.stdout.fileno(), 4096)
             if not chunk:
                 break
             log.write(chunk)
@@ -102,7 +151,7 @@ def _watch(proc: subprocess.Popen, log, deadline: float, patterns: list[str]) ->
                 return hit
             tail = (tail + chunk)[-TAIL:]
     finally:
-        sel.close()
+        reader.close()
     try:
         proc.wait(max(deadline - time.monotonic(), 0))
     except subprocess.TimeoutExpired:
@@ -124,11 +173,12 @@ def run_pferd(cfg: Config, section: str, cfg_path: Path, run_id: str) -> RunResu
     report = cfg.mirror / OUTPUT_DIRS[section] / ".report"
     started = time.time_ns()
     fd = os.open(log_path, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
-    os.fchmod(fd, 0o600)
+    if hasattr(os, "fchmod"):
+        os.fchmod(fd, 0o600)
     with os.fdopen(fd, "wb") as log:
         proc = subprocess.Popen([str(cfg.pferd_bin), "--config", str(cfg_path), "-C", section],
                                 stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                start_new_session=True, umask=0o077, cwd=cfg.mirror,
+                                **portable.new_group(), **({} if portable.WINDOWS else {"umask": 0o077}), cwd=cfg.mirror,
                                 env={**os.environ, "PFERD_NO_UPDATE_CHECK": "1"})
         hit = "error"
         try:

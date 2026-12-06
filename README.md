@@ -19,17 +19,18 @@ A systemd timer runs the whole thing every Sunday. Afterwards `latest.md` lists 
 
 ## Requirements
 
-- Linux with systemd (for the weekly timer and for running MinerU in its own memory-limited unit), Python 3.11+, `git`, `rsync`, `pdftotext` (poppler).
+- Linux, macOS or Windows, with Python 3.11+ and `git`. Optional: `pdftotext` (poppler); without it the bundled pypdf is used.
+- Tested on Linux. macOS and Windows are supported by the code and the automated tests, but the weekly scheduler there has not been tried on a real machine yet; reports are welcome.
 - A KIT account without two-factor authentication on ILIAS.
 - Claude Code or Codex.
-- MinerU for PDF → Markdown (optional but recommended): install it into `~/.local/share/mineru/venv` or point `MINERU_BIN` at it. It needs 6–9 GB of RAM; a GPU makes it much faster.
+- MinerU for PDF → Markdown (optional but recommended): install it into `~/.local/share/mineru/venv` or point `MINERU_BIN` at it. It needs 6–9 GB of RAM; a GPU makes it much faster. Without MinerU a plain-text conversion is used (no LaTeX formulas, tables or images); those files are converted again automatically once MinerU is installed. On Linux MinerU runs in its own memory-limited systemd unit.
 - Your vault should be a git repository (the weekly run commits each course separately).
 
 ## Install
 
 ```sh
 git clone https://github.com/lattiezhao-a11y/kit-ilias-notes-agent
-./kit-ilias-notes-agent/install.sh /path/to/your/vault
+python3 kit-ilias-notes-agent/install.py /path/to/your/vault
 ```
 
 This copies both skills into `<vault>/.claude/skills/` (Claude Code) and `<vault>/.agents/skills/` (Codex). Then, in your vault, ask the agent:
@@ -53,15 +54,23 @@ The first sync of a course only produces a report. After you have looked at it, 
 ## Weekly automation
 
 ```sh
-.claude/skills/ilias-sync/automation/install.sh /path/to/your/vault claude   # or: codex
+python3 .claude/skills/ilias-sync/automation/install.py /path/to/your/vault claude   # or: codex
 ```
 
-- **Stage 1**, Sundays 03:00 (`ilias-weekly-sync.timer`): sync all `apply` courses, sort `_neu/`, start the PDF → Markdown conversion. If the computer was off, it runs after the next boot.
-- **Stage 2**, when stage 1 ends (`ilias-weekly-integrate.service`): runs `claude -p` or `codex exec` with [`weekly_integrate_prompt.md`](skills/ilias-sync/automation/weekly_integrate_prompt.md). The agent waits for the conversion, integrates course by course, commits and pushes, and writes `latest.md` with a "Needs your attention" section. It never asks questions while unattended.
+The computer does not need to be on all the time: a Sunday missed while it was off is caught up after the next boot or login.
 
-Without the agent argument only stage 1 is installed; run stage 2 yourself or from any scheduler with the same prompt.
+- **Stage 1**, Sundays 03:00: sync all `apply` courses, sort `_neu/`, start the PDF → Markdown conversion.
+- **Stage 2**, when stage 1 ends: runs `claude -p` or `codex exec` with [`weekly_integrate_prompt.md`](skills/ilias-sync/automation/weekly_integrate_prompt.md). The agent waits for the conversion, integrates course by course, commits and pushes, and writes `latest.md` with a "Needs your attention" section. It never asks questions while unattended.
 
-The timer can only log in while your desktop session is unlocked (the password is in the keyring). Logs: `journalctl --user -u ilias-weekly-sync -u ilias-weekly-integrate`.
+| System | Scheduler | Catch-up | Logs |
+| --- | --- | --- | --- |
+| Linux | systemd user timer `ilias-weekly-sync.timer` | `Persistent=true` | `journalctl --user -u ilias-weekly-sync -u ilias-weekly-integrate` |
+| macOS | launchd agent `ilias-sync.weekly` | also starts at login; skipped if this week already ran | `~/.local/state/ilias-sync/weekly.log` |
+| Windows | Task Scheduler task "ILIAS weekly sync" | also starts at logon; skipped if this week already ran | `%USERPROFILE%\.local\state\ilias-sync\weekly.log` |
+
+Without the agent argument only stage 1 is installed; run stage 2 yourself or from any scheduler with the same prompt. On macOS and Windows stage 2 runs only after a successful stage 1; a failed sync is retried at the next login.
+
+The scheduled run can only log in to ILIAS while your keyring is unlocked, i.e. while you are logged in.
 
 ## Configuration
 
@@ -80,7 +89,7 @@ changes_dir = "ilias-sync/changes"
 
 ## Translating the skills
 
-The code is bilingual: every message is written as `L("中文", "English")`. The `SKILL.md` files are English. If you keep a translated `SKILL.md` in your vault, update the code with `./install.sh <vault> --code-only` (it keeps your SKILL.md, prompt and settings) and check that your translation still covers the same commands:
+The code is bilingual: every message is written as `L("中文", "English")`. The `SKILL.md` files are English. If you keep a translated `SKILL.md` in your vault, update the code with `python3 install.py <vault> --code-only` (it keeps your SKILL.md, prompt, references and settings) and check that your translation still covers the same commands:
 
 ```sh
 python3 tools/check_skill_parity.py skills/ilias-sync/SKILL.md <vault>/.claude/skills/ilias-sync/SKILL.md
@@ -89,9 +98,12 @@ python3 tools/check_skill_parity.py skills/ilias-sync/SKILL.md <vault>/.claude/s
 ## Tests
 
 ```sh
+python3 -m unittest discover -s tests
 cd skills/ilias-sync && PYTHONPATH=scripts python3 -m unittest discover -s tests
 cd skills/course-consolidate && PYTHONPATH=scripts python3 -m unittest discover -s tests
 ```
+
+GitHub Actions runs them on Linux, macOS and Windows for every push.
 
 The tests use a fake PFERD and temporary folders; they don't touch ILIAS or your vault.
 

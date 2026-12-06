@@ -1,10 +1,12 @@
 """Derive VAULT and the config root: whether started from the .claude or the .agents copy, the config is read from the .claude one."""
+import os
 from pathlib import Path
 
 from .i18n import L
 
 LOCALCFG = Path.home() / ".config" / "ilias-sync" / "local.toml"
 VENV = Path.home() / ".local" / "share" / "ilias-sync" / "venv"
+VENV_BIN = VENV / ("Scripts" if os.name == "nt" else "bin")
 
 
 def find_vault(start: Path) -> Path:

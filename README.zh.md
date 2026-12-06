@@ -19,17 +19,18 @@ systemd 定时器每周日自动跑完整个流程。跑完后，`latest.md` 会
 
 ## 需要什么
 
-- 带 systemd 的 Linux（用于每周定时，以及把 MinerU 放进独立、限内存的服务里跑）；Python 3.11 以上；`git`、`rsync`、`pdftotext`（poppler）。
+- Linux、macOS 或 Windows，装有 Python 3.11 以上和 `git`。`pdftotext`（poppler）可选；没有时用随附的 pypdf。
+- 在 Linux 上测过。macOS 和 Windows 的代码与自动测试都支持，但每周定时功能还没在真机上试过，欢迎反馈。
 - ILIAS 上没有开两步验证的 KIT 账号。
 - Claude Code 或 Codex。
-- MinerU（可选，但推荐）：装在 `~/.local/share/mineru/venv`，或用环境变量 `MINERU_BIN` 指定位置。它要 6–9 GB 内存，有显卡会快很多。
+- MinerU（可选，但推荐）：装在 `~/.local/share/mineru/venv`，或用环境变量 `MINERU_BIN` 指定位置。它要 6–9 GB 内存，有显卡会快很多。没有 MinerU 时改用纯文本转换（没有 LaTeX 公式、表格和图片），装好 MinerU 后这些文件会自动重转。Linux 上 MinerU 在独立、限内存的 systemd 单元里跑。
 - 笔记库最好是一个 git 仓库（每周自动运行时每门课单独提交一次）。
 
 ## 安装
 
 ```sh
 git clone https://github.com/lattiezhao-a11y/kit-ilias-notes-agent
-./kit-ilias-notes-agent/install.sh /path/to/your/vault
+python3 kit-ilias-notes-agent/install.py /path/to/your/vault
 ```
 
 这会把两个 skill 装进 `<vault>/.claude/skills/`（Claude Code 用）和 `<vault>/.agents/skills/`（Codex 用）。然后在笔记库里对代理说：
@@ -60,15 +61,23 @@ note_language = "中文"
 ## 每周自动运行
 
 ```sh
-.claude/skills/ilias-sync/automation/install.sh /path/to/your/vault claude   # 或：codex
+python3 .claude/skills/ilias-sync/automation/install.py /path/to/your/vault claude   # 或：codex
 ```
 
-- **第一阶段**，每周日 03:00（`ilias-weekly-sync.timer`）：同步所有 `apply` 的课，自动归类 `_neu/`，开始把 PDF 转成 Markdown。电脑当时关着的话，下次开机后补跑。
-- **第二阶段**，第一阶段结束后自动开始（`ilias-weekly-integrate.service`）：用 [`weekly_integrate_prompt.md`](skills/ilias-sync/automation/weekly_integrate_prompt.md) 运行 `claude -p` 或 `codex exec`。代理先等转换完成，再一门一门整合、提交、推送，最后写 `latest.md`，里面有一节「需要你处理」。无人值守时它不会提问。
+电脑不用一直开着：周日关机错过的，下次开机或登录后补跑。
 
-不带最后那个参数时只装第一阶段；第二阶段可以手动跑，或用任何你喜欢的定时工具配同一份提示词。
+- **第一阶段**，每周日 03:00：同步所有 `apply` 的课，自动归类 `_neu/`，开始把 PDF 转成 Markdown。
+- **第二阶段**，第一阶段结束后自动开始：用 [`weekly_integrate_prompt.md`](skills/ilias-sync/automation/weekly_integrate_prompt.md) 运行 `claude -p` 或 `codex exec`。代理先等转换完成，再一门一门整合、提交、推送，最后写 `latest.md`，里面有一节「需要你处理」。无人值守时它不会提问。
 
-定时器运行时你需要已登录桌面（密码在 keyring 里，keyring 要解锁）。日志：`journalctl --user -u ilias-weekly-sync -u ilias-weekly-integrate`。
+| 系统 | 定时工具 | 补跑方式 | 日志 |
+| --- | --- | --- | --- |
+| Linux | systemd 用户定时器 `ilias-weekly-sync.timer` | `Persistent=true` | `journalctl --user -u ilias-weekly-sync -u ilias-weekly-integrate` |
+| macOS | launchd 代理 `ilias-sync.weekly` | 登录时也启动；本周已跑过就跳过 | `~/.local/state/ilias-sync/weekly.log` |
+| Windows | 任务计划程序「ILIAS weekly sync」 | 登录时也启动；本周已跑过就跳过 | `%USERPROFILE%\.local\state\ilias-sync\weekly.log` |
+
+不带最后那个参数时只装第一阶段；第二阶段可以手动跑，或用任何你喜欢的定时工具配同一份提示词。macOS 和 Windows 上，第一阶段成功后才跑第二阶段；同步失败的话，下次登录时重试。
+
+定时运行时你需要已登录（密码在 keyring 里，keyring 要解锁）。
 
 ## 配置
 
@@ -87,7 +96,7 @@ changes_dir = "ilias-sync/changes"    # 每门课的改动清单和每周的 lat
 
 ## 翻译 skill
 
-代码是双语的：每条提示都写成 `L("中文", "English")`。`SKILL.md` 是英文的。如果你在笔记库里保留一份翻译过的 `SKILL.md`，更新代码时用 `./install.sh <vault> --code-only`（保留你的 SKILL.md、提示词和配置），再检查译文是否还覆盖同样的命令：
+代码是双语的：每条提示都写成 `L("中文", "English")`。`SKILL.md` 是英文的。如果你在笔记库里保留一份翻译过的 `SKILL.md`，更新代码时用 `python3 install.py <vault> --code-only`（保留你的 SKILL.md、提示词、references 和配置），再检查译文是否还覆盖同样的命令：
 
 ```sh
 python3 tools/check_skill_parity.py skills/ilias-sync/SKILL.md <vault>/.claude/skills/ilias-sync/SKILL.md
@@ -96,11 +105,12 @@ python3 tools/check_skill_parity.py skills/ilias-sync/SKILL.md <vault>/.claude/s
 ## 测试
 
 ```sh
+python3 -m unittest discover -s tests
 cd skills/ilias-sync && PYTHONPATH=scripts python3 -m unittest discover -s tests
 cd skills/course-consolidate && PYTHONPATH=scripts python3 -m unittest discover -s tests
 ```
 
-测试用假的 PFERD 和临时文件夹，不会连 ILIAS，也不会碰你的笔记库。
+每次推送时 GitHub Actions 会在 Linux、macOS、Windows 上各跑一遍。测试用假的 PFERD 和临时文件夹，不会连 ILIAS，也不会碰你的笔记库。
 
 ## 局限
 

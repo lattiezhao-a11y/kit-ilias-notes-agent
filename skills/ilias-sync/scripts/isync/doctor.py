@@ -1,7 +1,6 @@
 """doctor: self-check of environment and config. Each item gives a result and a fix hint; any failure exits with code 2."""
 import argparse
 import re
-import shutil
 import stat
 import subprocess
 import sys
@@ -9,6 +8,7 @@ from pathlib import Path
 
 from . import config, layout, paths
 from .config import ConfigError
+from . import portable
 from .i18n import L
 from .runlock import keyring_check, venv_python
 from .runner import OUTPUT_DIRS, timing
@@ -17,7 +17,9 @@ SKILL_CODE = Path(__file__).resolve().parents[2]
 MANIFEST_SCRIPT = SKILL_CODE.parent / "course-consolidate" / "scripts" / "source_manifest.py"
 BACKEND = "import keyring; b = keyring.get_keyring(); print(type(b).__module__ + '.' + type(b).__name__)"
 PYPDF = "import pypdf; print(pypdf.__version__)"
-INSTALL = "python3 -m venv ~/.local/share/ilias-sync/venv && ~/.local/share/ilias-sync/venv/bin/pip install -r " \
+_VENV_TXT = "%USERPROFILE%\\.local\\share\\ilias-sync\\venv" if portable.WINDOWS else "~/.local/share/ilias-sync/venv"
+_PIP = _VENV_TXT + ("\\Scripts\\pip" if portable.WINDOWS else "/bin/pip")
+INSTALL = f"{'py' if portable.WINDOWS else 'python3'} -m venv {_VENV_TXT} && {_PIP} install -r " \
           f"{SKILL_CODE / 'requirements.lock'}"
 
 
@@ -53,6 +55,8 @@ def locked_version(name: str) -> str | None:
 
 
 def _mode_ok(p: Path, want: int) -> bool:
+    if portable.WINDOWS:  # Windows has no Unix permission bits; the user profile is private by default
+        return True
     return stat.S_IMODE(p.stat().st_mode) == want
 
 
@@ -168,8 +172,10 @@ def doctor(vault: Path, args: argparse.Namespace) -> int:
           L("同步 course-consolidate/scripts/ 的 manifest_lib.py 与 source_manifest.py；缺失时笔记状态只能写「无法判断」",
             "Sync manifest_lib.py and source_manifest.py in course-consolidate/scripts/; if missing, the notes status can only say \"cannot tell\""))
     check_copies(r, vault)
-    has = shutil.which("pdftotext") is not None
-    r.add(has, "pdftotext", L("可用", "available") if has else L("缺失（可选）：学期版本识别会降级", "missing (optional): semester edition detection is degraded"),
-          "sudo apt install poppler-utils", warn_only=True)
+    backend = portable.pdf_backend()
+    r.add(backend is not None, L("PDF 文字提取", "PDF text extraction"),
+          backend or L("缺失：学期版本识别和题目包含检查会降级", "missing: semester edition detection and the task-in-solution check are degraded"),
+          L(f"安装隔离环境（自带 pypdf）：{INSTALL}；或装 poppler（pdftotext）", f"Install the isolated environment (it includes pypdf): {INSTALL}; or install poppler (pdftotext)"),
+          warn_only=True)
     print(L(f"\n共 {r.failed} 项失败", f"\n{r.failed} check(s) failed") if r.failed else L("\n全部通过", "\nAll checks passed"))
     return 2 if r.failed else 0

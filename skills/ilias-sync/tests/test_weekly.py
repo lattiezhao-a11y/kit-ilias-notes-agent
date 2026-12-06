@@ -91,3 +91,22 @@ class Ready(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConverterRunning(unittest.TestCase):
+    def test_lock_probe(self):
+        import os
+        import shutil
+        import tempfile
+        from unittest import mock
+        from isync import portable
+        d = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, d)
+        no_systemctl = mock.patch.object(weekly.shutil, "which", return_value=None)
+        with mock.patch.dict(os.environ, {"PDF_TO_MD_RUNNING": str(d)}), no_systemctl:
+            self.assertFalse(weekly.converter_running())
+            with open(d / "123.lock", "a+") as fh:
+                portable.lock(fh)
+                self.assertTrue(weekly.converter_running())
+                portable.unlock(fh)
+            self.assertFalse(weekly.converter_running())

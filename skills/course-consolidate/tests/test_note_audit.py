@@ -1,6 +1,7 @@
 """note_audit.py: formula intro/run, practice links, source markers, links and headings."""
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -89,7 +90,7 @@ class Cli(unittest.TestCase):
         backup.mkdir()
         shutil.copy(note, backup / "kurs_complete.md")
         note.write_text("# K\n## 1. B\nold\nNew [[kurs_complete#9 Fehlt]] <!-- src: a.pdf p.1 -->\n", encoding="utf-8")
-        out = subprocess.run(["python3", str(Path(na.__file__)), str(v), str(c), "--backup-dir", str(backup)],
+        out = subprocess.run([sys.executable, str(Path(na.__file__)), str(v), str(c), "--backup-dir", str(backup)],
                              capture_output=True, text=True)
         self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
         self.assertIn("C7 HEADING", out.stdout)

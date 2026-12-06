@@ -1,5 +1,6 @@
 """Read and validate settings.toml, the local config and the course table."""
 import math
+import os
 import re
 import tomllib
 from dataclasses import dataclass, field
@@ -264,7 +265,7 @@ def load(vault: Path, semester: str | None = None, localcfg: Path | None = None,
         if k in local and not isinstance(local[k], str):
             raise ConfigError(L(f"{localcfg}：{k} 必须是路径字符串", f"{localcfg}: {k} must be a path string"))
     mirror = Path(local.get("mirror_dir", default_mirror)).expanduser()
-    pferd_bin = Path(local.get("pferd_bin", str(paths.VENV / "bin" / "pferd"))).expanduser()
+    pferd_bin = Path(local.get("pferd_bin", str(paths.VENV_BIN / ("pferd.exe" if os.name == "nt" else "pferd")))).expanduser()
     return Config(vault, root, settings, target, courses, user, mirror, pferd_bin)
 
 
