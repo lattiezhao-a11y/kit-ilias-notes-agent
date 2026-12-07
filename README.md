@@ -36,6 +36,16 @@ What ends up in your notes (excerpt; full section in [references/examples/formul
 
 ## How it works
 
+```mermaid
+flowchart TD
+    setup["Choose a course and review the first sync report"] --> weekly["Enable apply mode and set up weekly sync"]
+    weekly --> convert["Download new or changed PDFs and convert to Markdown"]
+    convert -->|Slides| notes["Update course notes with source pages"]
+    convert -->|Exercises and exams| bank["Group questions by topic"]
+    notes --> report["Read latest.md for changes and items needing attention"]
+    bank --> report
+```
+
 1. **ilias-sync** downloads new lecture slides, exercise sheets, tutorials and old exams from [KIT ILIAS](https://ilias.studium.kit.edu) with PFERD, files them into `Courses/<course>/` in your notes vault (an [Obsidian](https://obsidian.md) vault or any folder of Markdown files), and archives the old version of every file it replaces.
 2. **PDF → Markdown**: new PDFs are converted with [MinerU](https://github.com/opendatalab/MinerU) (formulas as LaTeX, tables kept, images exported), so the agent reads text instead of PDFs.
 3. **course-consolidate** lets the agent merge only what is new into one note per course (`<course>_complete.md`) and into the question banks, with a link to the source page for every addition.

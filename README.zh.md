@@ -36,6 +36,16 @@
 
 ## 怎么运作
 
+```mermaid
+flowchart TD
+    setup["选择课程，核对首次同步报告"] --> weekly["启用写入并设置每周同步"]
+    weekly --> convert["下载新增或变更的 PDF，转成 Markdown"]
+    convert -->|讲义| notes["补进课程笔记，标注来源页"]
+    convert -->|练习与考卷| bank["按主题整理到题库"]
+    notes --> report["查看 latest.md：本周变化与待确认事项"]
+    bank --> report
+```
+
 1. **ilias-sync**：用 PFERD 从 [KIT ILIAS](https://ilias.studium.kit.edu) 下载新的讲义、练习、Tutorium 和历年考卷，放进笔记库（[Obsidian](https://obsidian.md) vault，或任何放 Markdown 的文件夹）的 `Courses/<课程>/` 下。被替换的旧版文件都会先归档。
 2. **PDF → Markdown**：新 PDF 用 [MinerU](https://github.com/opendatalab/MinerU) 转成 Markdown（公式转成 LaTeX，保留表格，导出图片），代理读的是文字，不是 PDF。
 3. **course-consolidate**：让代理只把新内容并进每门课的总笔记 `<课程>_complete.md` 和题库，每处新增都标明出自哪份资料的哪一页。
