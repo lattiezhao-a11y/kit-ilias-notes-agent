@@ -105,4 +105,4 @@ The tests use a fake PFERD and temporary folders; they don't touch ILIAS or your
 - [PFERD](https://github.com/Garmelon/PFERD) (MIT) by Garmelon and contributors does all the downloading from ILIAS.
 - [MinerU](https://github.com/opendatalab/MinerU) (Apache 2.0 with additional terms) by OpenDataLab converts PDFs to Markdown.
 
-Both are installed separately by you; this repository contains none of their code.
+The setup wizard installs PFERD and offers local MinerU.

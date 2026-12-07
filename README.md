@@ -56,7 +56,7 @@ A scheduler on your computer (systemd on Linux, launchd on macOS, Task Scheduler
 - Linux, macOS or Windows, with Python 3.11+ and `git`. Optional: `pdftotext` (poppler); without it the bundled pypdf is used.
 - A KIT account without two-factor authentication on ILIAS.
 - Claude Code or Codex.
-- MinerU for PDF → Markdown (optional but recommended): install it into `~/.local/share/mineru/venv` or point `MINERU_BIN` at it. It needs 6–9 GB of RAM; a GPU makes it much faster. Without MinerU a plain-text conversion is used (no LaTeX formulas, tables or images); those files are converted again automatically once MinerU is installed. On Linux MinerU runs in its own memory-limited systemd unit.
+- Optional MinerU for formulas, tables, scanned pages and figures. The installer can set up local conversion or reuse an existing installation (including `MINERU_BIN`).
 - Your vault should be a git repository (the weekly run commits each course separately).
 
 ## Install
@@ -65,6 +65,8 @@ A scheduler on your computer (systemd on Linux, launchd on macOS, Task Scheduler
 git clone https://github.com/lattiezhao-a11y/kit-ilias-notes-agent
 python3 kit-ilias-notes-agent/install.py /path/to/your/vault
 ```
+
+In a terminal, choose English or 中文 first. Answer the memory and course-material questions, then choose lightweight extraction or MinerU. Both choices install PFERD. Rerun the wizard to change modes. For scripted input use `--wizard`; unattended installs without it keep the original copy-only behavior.
 
 This copies both skills into `<vault>/.claude/skills/` (Claude Code) and `<vault>/.agents/skills/` (Codex). Then, in your vault, ask the agent:
 
@@ -162,7 +164,7 @@ To contribute a documentation or code change, fork the repository, edit a branch
 - [PFERD](https://github.com/Garmelon/PFERD) (MIT) by Garmelon and contributors does all the downloading from ILIAS.
 - [MinerU](https://github.com/opendatalab/MinerU) (Apache 2.0 with additional terms) by OpenDataLab converts PDFs to Markdown.
 
-Both are installed separately by you; this repository contains none of their code.
+The installer downloads these dependencies from their respective distributions.
 
 ## License
 

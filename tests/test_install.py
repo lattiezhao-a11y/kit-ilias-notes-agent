@@ -2,6 +2,7 @@
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 import importlib.util
 
@@ -12,6 +13,22 @@ spec.loader.exec_module(inst)
 
 
 class Install(unittest.TestCase):
+    def test_wizard_language_and_converter_choice_survive_updates(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(inst, "prepare_env"), patch.object(inst, "setup_mineru") as mineru:
+            vault = Path(tmp)
+            settings = vault / ".claude/skills/course-consolidate/settings.toml"
+            marker = settings.with_name(".text-only")
+            with patch("builtins.input", side_effect=["2", "2", "3", "1", "1"]):
+                self.assertEqual(inst.wizard(vault), 0)
+            self.assertTrue(marker.exists())
+            self.assertIn('language = "zh"', settings.read_text(encoding="utf-8"))
+            mineru.assert_not_called()
+            with patch("builtins.input", side_effect=["1", "1", "2", "2"]), patch.object(inst, "detect_memory_gib", return_value=32):
+                self.assertEqual(inst.wizard(vault), 0)
+            mineru.assert_called_once()
+            self.assertFalse(marker.exists())
+            self.assertIn('language = "zh"', settings.read_text(encoding="utf-8"))
+
     def test_full_then_code_only(self):
         v = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, v)

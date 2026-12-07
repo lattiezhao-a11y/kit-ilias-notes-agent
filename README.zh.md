@@ -56,7 +56,7 @@
 - Linux、macOS 或 Windows，装有 Python 3.11 以上和 `git`。`pdftotext`（poppler）可选；没有时用随附的 pypdf。
 - ILIAS 上没有开两步验证的 KIT 账号。
 - Claude Code 或 Codex。
-- MinerU（可选，但推荐）：装在 `~/.local/share/mineru/venv`，或用环境变量 `MINERU_BIN` 指定位置。它要 6–9 GB 内存，有显卡会快很多。没有 MinerU 时改用纯文本转换（没有 LaTeX 公式、表格和图片），装好 MinerU 后这些文件会自动重转。Linux 上 MinerU 在独立、限内存的 systemd 单元里跑。
+- 遇到公式、表格、扫描页或插图较多的课件，可以在安装器中选择 MinerU。安装器会配置本地转换，也能复用已有安装（支持 `MINERU_BIN`）。
 - 笔记库最好是一个 git 仓库（每周自动运行时每门课单独提交一次）。
 
 ## 安装
@@ -65,6 +65,8 @@
 git clone https://github.com/lattiezhao-a11y/kit-ilias-notes-agent
 python3 kit-ilias-notes-agent/install.py /path/to/your/vault
 ```
+
+在终端运行后，先选择 English 或中文，再回答内存和课件类型问题，选择轻量模式或 MinerU。两种模式都会安装 PFERD；重新运行向导即可切换。脚本传入答案时加 `--wizard`，非交互运行且未指定向导时仅复制技能。
 
 这会把两个 skill 装进 `<vault>/.claude/skills/`（Claude Code 用）和 `<vault>/.agents/skills/`（Codex 用）。然后在笔记库里对代理说：
 
@@ -167,7 +169,7 @@ cd skills/course-consolidate && PYTHONPATH=scripts python3 -m unittest discover 
 - [PFERD](https://github.com/Garmelon/PFERD)（MIT 许可证，作者 Garmelon 及贡献者）负责从 ILIAS 下载所有文件。
 - [MinerU](https://github.com/opendatalab/MinerU)（Apache 2.0 加附加条款，OpenDataLab 开发）负责把 PDF 转成 Markdown。
 
-两者都由你自己另外安装；本仓库不包含它们的任何代码。
+安装器会根据选择从相应的软件发行包安装依赖。
 
 ## 许可证
 

@@ -55,6 +55,9 @@ class MinerUError(Exception):
 
 
 def mineru_bin() -> str:
+    vault = Path(__file__).resolve().parents[4]
+    if (vault / ".claude/skills/course-consolidate/.text-only").is_file():
+        raise MinerUError(L("此笔记库已选择轻量模式", "Lightweight mode selected for this vault"))
     path = Path(os.environ.get("MINERU_BIN") or DEFAULT_BIN).expanduser()
     if not path.exists():
         raise MinerUError(L(f"找不到 MinerU：{path}（可用环境变量 MINERU_BIN 指定）", f"MinerU not found: {path} (set the environment variable MINERU_BIN)"))

@@ -110,4 +110,4 @@ python3 -m unittest discover -s tests
 - [PFERD](https://github.com/Garmelon/PFERD)（MIT 许可证，作者 Garmelon 及贡献者）负责从 ILIAS 下载所有文件。
 - [MinerU](https://github.com/opendatalab/MinerU)（Apache 2.0 加附加条款，OpenDataLab 开发）负责把 PDF 转成 Markdown。
 
-两者都由你自己另外安装；本仓库不包含它们的任何代码。
+安装向导会安装 PFERD，并提供本地 MinerU 选项。
