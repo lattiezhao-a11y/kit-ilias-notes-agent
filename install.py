@@ -124,12 +124,12 @@ def wizard(vault):
                          "自动检测电脑内存？ 1 自动检测   2 手动填写 [1/2]"), {"1", "2"})
     memory = detect_memory_gib() if inspect == "1" else None
     if memory is None:
-        ram = choose(msg("Installed RAM? 1 Under 16 GB   2 At least 16 GB   3 Unsure [1/2/3]",
-                         "你的电脑内存多大？ 1 不足 16 GB   2 至少 16 GB   3 不清楚 [1/2/3]"), {"1", "2", "3"})
+        ram = choose(msg("Installed RAM? 1 Under 8 GB   2 At least 8 GB   3 Unsure [1/2/3]",
+                         "你的电脑内存多大？ 1 不足 8 GB   2 至少 8 GB   3 不清楚 [1/2/3]"), {"1", "2", "3"})
         enough_memory = ram == "2"
     else:
         print(msg("Detected memory:", "检测到的内存："), f"{memory:.1f} GiB")
-        enough_memory = round(memory) >= 16
+        enough_memory = round(memory) >= 8
     material = choose(msg("Your PDFs? 1 Mostly selectable text   2 Many formulas, tables, scans or figures [1/2]",
                           "你的课件？ 1 主要是可复制文字   2 公式、表格、扫描页或图片较多 [1/2]"), {"1", "2"})
     print(msg("Save tokens by reusing Markdown: the agent can read relevant sections instead of repeatedly reading entire PDFs.",
