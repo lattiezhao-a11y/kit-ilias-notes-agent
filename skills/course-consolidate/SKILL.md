@@ -138,8 +138,6 @@ Check every redrawn figure against the rendered PDF page. Final exercise images 
 
 **Before introducing a new concept**, read the preceding passage as a beginner. What question can the reader now ask that the new concept answers? If the connection is already clear, proceed. If it depends on an unexplained idea, bring its existing explanation forward or add the smallest example that makes the connection clear. For instance, after partial derivatives, “What if I move in a direction other than a coordinate axis?” motivates the directional derivative. Follow the supplement rule below for material added beyond the slides.
 
-**引入新概念前**，先站在初学者的角度读一遍前文。读到这里，学生自然会问什么，而新概念恰好能回答它？如果衔接已经清楚，直接往下写。如果中间还差一个没讲明白的概念，就把已有的解释提前，或补一个足以打通思路的小例子。比如讲完偏导数，学生可能会问：“如果我沿着坐标轴以外的方向走，函数的变化率怎么算？”这时就有了引出方向导数的理由。超出讲义的补充内容按下方规则标注。
-
 Start with an overview and a chapter map, then write each topic with the structure that fits:
 
 | Type | Required content |
